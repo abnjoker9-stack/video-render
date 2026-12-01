@@ -132,7 +132,7 @@ def mat_noise(name, cols, scale=4.0, rough=0.9, bump=0.3, detail=8.0, coords="Ob
         L.new(n2.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs[0], b.inputs["Normal"])
     return m
 M["soil"] = mat_noise("soil", ["2a1a10", "3e2817", "553a22", "4a3220"], scale=3.0, rough=0.95, bump=0.6)
-M["soilcut"] = mat_noise("soil_cut", ["1c120b", "2f2014", "46301c", "2a1c12"], scale=2.2, rough=0.97, bump=0.9)
+M["soilcut"] = mat_noise("soil_cut", ["3a2616", "5a3c22", "76522e", "4a3220"], scale=2.2, rough=0.97, bump=0.9)
 M["topsoil"] = mat_noise("topsoil", ["2f2414", "3d3418", "4a3b1c", "3a4a1a"], scale=1.2, rough=0.95, bump=0.5)
 # grass blades: vertex colour + translucency
 def grass_mat(name):
@@ -171,7 +171,7 @@ def brick_mat():
     bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.35; bp.inputs["Distance"].default_value = 0.01; L.new(n2.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs[0], b.inputs["Normal"])
     return m
 M["brick"] = brick_mat()
-M["mortar"] = mat_noise("mortar", ["b9ab92", "d3c6ae", "c4b59c"], scale=12, rough=0.95, bump=0.4)
+M["mortar"] = mat_noise("mortar", ["9a8c74", "b3a58c", "a6977e"], scale=12, rough=0.95, bump=0.4)
 def tile_mat():
     m = bpy.data.materials.new("mosaic"); m.use_nodes = True; N, L, b = nodes(m)
     at = N.new("ShaderNodeAttribute"); at.attribute_name = "col"; L.new(at.outputs["Color"], b.inputs["Base Color"])
@@ -283,7 +283,7 @@ def scatter_grass(name, coll, area, density, hfun, keep, seed, zfun=hgt, parent=
 def grass_h(x, y):
     n_ = noise.noise(Vector((x * 0.3, y * 0.3, 7.0)))
     return max(0.2, E("GH", "0.5") + 0.3 * n_)
-DENS = E("GRASSD", "120")
+DENS = E("GRASSD", "190")
 def keep_back(x, y): return not in_hole(x, y, 0.05) and not GRAVEL(x, y) and (y > -OY)
 def keep_front(x, y): return not in_hole(x, y, 0.05) and not GRAVEL(x, y) and (y <= -OY)
 scatter_grass("01_grass_back", "01_ground", ((-11, 11), (-OY, 14)), DENS, grass_h, keep_back, 3)
@@ -323,14 +323,14 @@ def clover(name, coll, n, area, keep, seed):
     while k < n:
         x = rnd(*area[0]); y = rnd(*area[1])
         if not keep(x, y): continue
-        k += 1; c = Vector((x, y, hgt(x, y) + rnd(0.25, 0.55))); s = rnd(0.09, 0.14); a0 = rnd(0, 6.283)
+        k += 1; c = Vector((x, y, hgt(x, y) + rnd(0.12, 0.3))); s = rnd(0.05, 0.08); a0 = rnd(0, 6.283)
         bm_beam(bm, (x, y, hgt(x, y)), c, 0.012, seg=4)
         for j in range(3):
             a = a0 + j * 2.094; d = Vector((math.cos(a), math.sin(a), 0.15)); cc = c + d * s
-            bm_sphere(bm, cc, s, 0, sub=1, sc_=(1, 1, 0.12))
+            bm_sphere(bm, cc, s, 0, sub=2, sc_=(1, 1, 0.08))
     return obj(name, bm, [M["clover"]], coll, smooth=True)
-clover("01_clover_front", "10_front", 60, ((-7, 7), (-8, -OY - 0.3)), keep_front, 31)
-clover("01_clover_back", "01_ground", 50, ((-7, 7), (OY + 0.3, 8)), keep_back, 32)
+clover("01_clover_front", "10_front", 35, ((-7, 7), (-8, -OY - 0.3)), keep_front, 31)
+clover("01_clover_back", "01_ground", 30, ((-7, 7), (OY + 0.3, 8)), keep_back, 32)
 
 # ====================================================================== WALLS: real bricks + mortar
 def brick_wall(name, coll, a, b, z0, z1, inward, seed):
@@ -564,10 +564,10 @@ for k, (p, nrm) in enumerate((((-2.2, RD, -1.15), (0, -1, 0)), ((-0.85, RD, -1.1
 # pool lights (under water, turquoise) + glow above the water
 for k, y in enumerate((-1.2, 0.3)):
     d = bpy.data.lights.new("L_pool_%d" % k, 'POINT'); d.energy = E("POOLW", "40"); d.color = (0.35, 0.95, 1.0); d.shadow_soft_size = 0.3
-    o = new_obj("L_pool_%d" % k, d, C["08_lights"]); o.location = (PX0 + 0.3 if k == 0 else (PX0 + PX1) / 2, y, PZB + 0.35); o.visible_camera = False; LIGHTS.append(o)
+    o = new_obj("L_pool_%d" % k, d, C["08_lights"]); o.location = (PX0 + 0.3 if k == 0 else (PX0 + PX1) / 2, y, PZB + 0.35); o.visible_camera = False; o.visible_transmission = False; o.visible_glossy = False; LIGHTS.append(o)
 d = bpy.data.lights.new("L_pool_glow", 'AREA'); d.shape = 'RECTANGLE'; d.size = PX1 - PX0; d.size_y = PY1 - PY0; d.energy = E("GLOWW", "60"); d.color = (0.3, 0.9, 1.0)
 o = new_obj("L_pool_glow", d, C["08_lights"]); o.location = ((PX0 + PX1) / 2, (PY0 + PY1) / 2, WZ + 0.06); o.rotation_euler = (math.pi, 0, 0); LIGHTS.append(o)
-o.visible_glossy = False; o.visible_camera = False
+o.visible_glossy = False; o.visible_camera = False; o.visible_transmission = False
 # soft fill inside the room (warm bounce)
 d = bpy.data.lights.new("L_room_fill", 'AREA'); d.size = 4.0; d.size_y = 2.5; d.shape = 'RECTANGLE'; d.energy = E("ROOMW", "90"); d.color = (1.0, 0.74, 0.5)
 o = new_obj("L_room_fill", d, C["08_lights"]); o.location = (0.8, -0.2, -0.25); o.rotation_euler = (0, 0, 0); o.visible_camera = False; o.visible_glossy = False; LIGHTS.append(o)
@@ -700,7 +700,7 @@ tw = bpy.data.objects.new("30_tweezers", None); C["30_tools"].objects.link(tw); 
 for sg in (1, -1):
     bm = bmesh.new(); prof = [(0.0, 0.16), (-0.35, 0.18), (-TWL * 0.55, 0.15), (-TWL * 0.9, 0.08), (-TWL, 0.045)]; vs = []
     for z, w in prof:
-        t_ = -z / TWL; w *= 0.5 * (1.0 - 0.35 * t_ * t_) * 0.62; th_ = 0.034
+        t_ = -z / TWL; w *= 0.5 * (1.0 - 0.35 * t_ * t_) * E("TWW", "1.0"); th_ = 0.045
         vs.append([bm.verts.new((x, y, z)) for x, y in ((-w, -th_), (w, -th_), (w, th_), (-w, th_))])
     for a, b in zip(vs, vs[1:]):
         for k in range(4): bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
@@ -708,7 +708,7 @@ for sg in (1, -1):
     o = new_obj("30_tweezers_arm_" + ("a" if sg > 0 else "b"), mesh_from_bm("twarm", bm, [M["tweez"]]), C["30_tools"])
     bv = o.modifiers.new("bv", 'BEVEL'); bv.width = 0.02; bv.segments = 2
     o.parent = tw; o.location = (0, sg * TWS, TWL); tw_arms.append((o, sg))
-bm = bmesh.new(); bm_box(bm, (0, 0, TWL + 0.12), (0.24 * 0.7 * 0.62, 2 * TWS + 0.06, 0.26))
+bm = bmesh.new(); bm_box(bm, (0, 0, TWL + 0.12), (0.24 * 0.7 * E("TWW", "1.0"), 2 * TWS + 0.06, 0.26))
 jb = new_obj("30_tweezers_joint", mesh_from_bm("twj", bm, [M["tweez"]]), C["30_tools"]); jb.parent = tw; jb.modifiers.new("bv", 'BEVEL').width = 0.06
 def pose_tweez(tip, handle_dir, view_dir, g, scale=1.0, ang=22):
     th = math.asin(max(-0.5, min(0.5, (g / 2 / scale - TWS) / TWL)))
@@ -751,13 +751,13 @@ if MODE == "hook":
     cam_d.dof.focus_distance = (Vector((0, -0.5, -1.4)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.35")
     # tweezers gripping the front edge of the lifted grass lid
     a = math.radians(E("HLID", "38")); edge = Vector((E("HTWX", "1.3"), OY - 2 * OY * math.cos(a) + 0.0, 2 * OY * math.sin(a) - 0.12))
-    vdir = (edge - cam.location).normalized(); hd = Vector((E("HTWHX", "0.55"), E("HTWHY", "-0.45"), 1.0)).normalized()
-    pose_tweez(edge, hd, vdir, 0.45, scale=E("TWSC", "1.0"))
+    vdir = (edge - cam.location).normalized(); hd = Vector((E("HTWHX", "0.35"), E("HTWHY", "-0.3"), 1.0)).normalized()
+    pose_tweez(edge, hd, vdir, 0.45, scale=E("TWSC", "1.45"))
     sc.view_settings.exposure = E("HEXPO", "0.35")
 else:
-    show_coll("10_front", False); show_coll("30_tools", False); set_lid(E("NLID", "62"))
+    show_coll("10_front", False); show_coll("30_tools", False); set_lid(E("NLID", "14"))
     set_sun(E("NSUNEL", "40"), E("NSUNAZ", "150"), E("NSUN", "0.25"), (0.55, 0.65, 1.0), 3.0)
-    bg.inputs[0].default_value = (*srgb("1a2a4a"), 1); bg.inputs[1].default_value = E("NWORLD", "0.12")
+    bg.inputs[0].default_value = (*srgb("1a2a4a"), 1); bg.inputs[1].default_value = E("NWORLD", "0.25")
     set_lights(E("NLIGHTS", "1.6"))
     tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), E("NCTZ", "-1.4")))
     orbit(tgt, E("NCAZ", "12"), E("NCEL", "24"), E("NCD", "22"), E("NLENS", "36"))
@@ -765,7 +765,7 @@ else:
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -1.0, -1.8)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.6")
     sc.view_settings.exposure = E("NEXPO", "0.5")
-    d = bpy.data.lights.new("L_moon_fill", 'AREA'); d.size = 14; d.energy = E("NFILL", "900"); d.color = (0.55, 0.68, 1.0)
+    d = bpy.data.lights.new("L_moon_fill", 'AREA'); d.size = 14; d.energy = E("NFILL", "4000"); d.color = (0.55, 0.68, 1.0)
     o = new_obj("L_moon_fill", d, C["00_set"]); o.location = cam.location + Vector((-6, 4, 6)); o.rotation_euler = (Vector((0, -2.5, -2.5)) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
     # warm light leaking out of the half-open lid
     d = bpy.data.lights.new("L_lid_leak", 'AREA'); d.size = 2 * OX - 0.5; d.size_y = 1.0; d.shape = 'RECTANGLE'; d.energy = E("LEAKW", "40"); d.color = (1.0, 0.7, 0.4)
