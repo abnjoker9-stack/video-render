@@ -362,7 +362,7 @@ def brick_wall(name, coll, a, b, z0, z1, inward, seed):
     vs = bm_box(bm, (c.x, c.y, (z0 + z1) / 2), (1, 1, 1))
     for v in vs:
         lv = v.co - Vector((c.x, c.y, (z0 + z1) / 2))
-        v.co = Vector((c.x, c.y, (z0 + z1) / 2)) + T * math.copysign(L_ / 2, lv.dot(T)) + (-Nn) * math.copysign(WT / 2 - 0.02, lv.dot(-Nn)) + Vector((0, 0, math.copysign((z1 - z0) / 2, lv.z)))
+        v.co = Vector((c.x, c.y, (z0 + z1) / 2)) + T * math.copysign(L_ / 2 - 0.04, lv.dot(T)) + (-Nn) * math.copysign(WT / 2 - 0.02, lv.dot(-Nn)) + Vector((0, 0, math.copysign((z1 - z0) / 2, lv.z)))
     obj(name + "_mortar", bm, [M["mortar"]], coll)
     return o
 brick_wall("03_wall_back", "03_walls", (-OX, RD), (OX, RD), FZ, 0.0, (0, -1, 0), 41)
@@ -563,9 +563,9 @@ for k, (p, nrm) in enumerate((((-2.2, RD, -1.15), (0, -1, 0)), ((-0.85, RD, -1.1
     point("L_sconce_%d" % k, p + n_ * 0.22 + Vector((0, 0, 0.13)), E("SCONCEW", "14"))
 # pool lights (under water, turquoise) + glow above the water
 for k, y in enumerate((-1.2, 0.3)):
-    d = bpy.data.lights.new("L_pool_%d" % k, 'POINT'); d.energy = E("POOLW", "40"); d.color = (0.35, 0.95, 1.0); d.shadow_soft_size = 0.3
+    d = bpy.data.lights.new("L_pool_%d" % k, 'POINT'); d.energy = E("POOLW", "130"); d.color = (0.35, 0.95, 1.0); d.shadow_soft_size = 0.3
     o = new_obj("L_pool_%d" % k, d, C["08_lights"]); o.location = (PX0 + 0.3 if k == 0 else (PX0 + PX1) / 2, y, PZB + 0.35); o.visible_camera = False; o.visible_transmission = False; o.visible_glossy = False; LIGHTS.append(o)
-d = bpy.data.lights.new("L_pool_glow", 'AREA'); d.shape = 'RECTANGLE'; d.size = PX1 - PX0; d.size_y = PY1 - PY0; d.energy = E("GLOWW", "60"); d.color = (0.3, 0.9, 1.0)
+d = bpy.data.lights.new("L_pool_glow", 'AREA'); d.shape = 'RECTANGLE'; d.size = PX1 - PX0; d.size_y = PY1 - PY0; d.energy = E("GLOWW", "160"); d.color = (0.3, 0.9, 1.0)
 o = new_obj("L_pool_glow", d, C["08_lights"]); o.location = ((PX0 + PX1) / 2, (PY0 + PY1) / 2, WZ + 0.06); o.rotation_euler = (math.pi, 0, 0); LIGHTS.append(o)
 o.visible_glossy = False; o.visible_camera = False; o.visible_transmission = False
 # soft fill inside the room (warm bounce)
@@ -740,7 +740,7 @@ def set_lights(k):
         o_.data.energy = base * k
 
 if MODE == "hook":
-    show_coll("11_night", False); set_lid(E("HLID", "42"))
+    show_coll("11_night", False); set_lid(E("HLID", "58"))
     set_sun(E("HSUNEL", "22"), E("HSUNAZ", "130"), E("HSUN", "6.0"), (1.0, 0.74, 0.48), 2.0)
     bg.inputs[0].default_value = (*srgb("f0d2a8"), 1); bg.inputs[1].default_value = E("HWORLD", "0.7")
     set_lights(E("HLIGHTS", "1.0"))
@@ -750,7 +750,7 @@ if MODE == "hook":
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -0.5, -1.4)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.35")
     # tweezers gripping the front edge of the lifted grass lid
-    a = math.radians(E("HLID", "38")); edge = Vector((E("HTWX", "1.3"), OY - 2 * OY * math.cos(a) + 0.0, 2 * OY * math.sin(a) - 0.12))
+    a = math.radians(E("HLID", "58")); edge = Vector((E("HTWX", "1.3"), OY - 2 * OY * math.cos(a) + 0.0, 2 * OY * math.sin(a) - 0.12))
     vdir = (edge - cam.location).normalized(); hd = Vector((E("HTWHX", "0.35"), E("HTWHY", "-0.3"), 1.0)).normalized()
     pose_tweez(edge, hd, vdir, 0.45, scale=E("TWSC", "1.45"))
     sc.view_settings.exposure = E("HEXPO", "0.35")
