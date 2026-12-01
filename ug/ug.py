@@ -282,7 +282,7 @@ def scatter_grass(name, coll, area, density, hfun, keep, seed, zfun=hgt, parent=
     return o
 def grass_h(x, y):
     n_ = noise.noise(Vector((x * 0.3, y * 0.3, 7.0)))
-    return max(0.25, 0.75 + 0.45 * n_)
+    return max(0.2, E("GH", "0.5") + 0.3 * n_)
 DENS = E("GRASSD", "120")
 def keep_back(x, y): return not in_hole(x, y, 0.05) and not GRAVEL(x, y) and (y > -OY)
 def keep_front(x, y): return not in_hole(x, y, 0.05) and not GRAVEL(x, y) and (y <= -OY)
@@ -544,7 +544,7 @@ obj("07_slide_ladder", bm, [M["steel"]], "07_furniture", smooth=False)
 LIGHTS = []
 def point(name, loc, energy, col=(1.0, 0.72, 0.42), r=0.05):
     d = bpy.data.lights.new(name, 'POINT'); d.energy = energy; d.color = col; d.shadow_soft_size = r
-    o = new_obj(name, d, C["08_lights"]); o.location = loc; LIGHTS.append(o); return o
+    o = new_obj(name, d, C["08_lights"]); o.location = loc; o.visible_camera = False; LIGHTS.append(o); return o
 # floor lamp by the sofa
 bm = bmesh.new(); LX2, LY2 = RW - 0.35, 0.75
 bm_cyl(bm, (LX2, LY2, FZ + 0.02), 0.15, 0.04, 0, seg=20); bm_beam(bm, (LX2, LY2, FZ), (LX2, LY2, FZ + 1.25), 0.018, 0, seg=8)
@@ -564,7 +564,7 @@ for k, (p, nrm) in enumerate((((-2.2, RD, -1.15), (0, -1, 0)), ((-0.85, RD, -1.1
 # pool lights (under water, turquoise) + glow above the water
 for k, y in enumerate((-1.2, 0.3)):
     d = bpy.data.lights.new("L_pool_%d" % k, 'POINT'); d.energy = E("POOLW", "40"); d.color = (0.35, 0.95, 1.0); d.shadow_soft_size = 0.3
-    o = new_obj("L_pool_%d" % k, d, C["08_lights"]); o.location = (PX0 + 0.3 if k == 0 else (PX0 + PX1) / 2, y, PZB + 0.35); LIGHTS.append(o)
+    o = new_obj("L_pool_%d" % k, d, C["08_lights"]); o.location = (PX0 + 0.3 if k == 0 else (PX0 + PX1) / 2, y, PZB + 0.35); o.visible_camera = False; LIGHTS.append(o)
 d = bpy.data.lights.new("L_pool_glow", 'AREA'); d.shape = 'RECTANGLE'; d.size = PX1 - PX0; d.size_y = PY1 - PY0; d.energy = E("GLOWW", "60"); d.color = (0.3, 0.9, 1.0)
 o = new_obj("L_pool_glow", d, C["08_lights"]); o.location = ((PX0 + PX1) / 2, (PY0 + PY1) / 2, WZ + 0.06); o.rotation_euler = (math.pi, 0, 0); LIGHTS.append(o)
 o.visible_glossy = False; o.visible_camera = False
@@ -740,31 +740,33 @@ def set_lights(k):
         o_.data.energy = base * k
 
 if MODE == "hook":
-    show_coll("11_night", False); set_lid(E("HLID", "38"))
-    set_sun(E("HSUNEL", "16"), E("HSUNAZ", "205"), E("HSUN", "4.5"), (1.0, 0.76, 0.5), 2.0)
-    bg.inputs[0].default_value = (*srgb("f0d2a8"), 1); bg.inputs[1].default_value = E("HWORLD", "0.45")
+    show_coll("11_night", False); set_lid(E("HLID", "42"))
+    set_sun(E("HSUNEL", "22"), E("HSUNAZ", "130"), E("HSUN", "6.0"), (1.0, 0.74, 0.48), 2.0)
+    bg.inputs[0].default_value = (*srgb("f0d2a8"), 1); bg.inputs[1].default_value = E("HWORLD", "0.7")
     set_lights(E("HLIGHTS", "1.0"))
-    tgt = Vector((E("HCTX", "0.1"), E("HCTY", "-0.6"), E("HCTZ", "-1.0")))
-    orbit(tgt, E("HCAZ", "14"), E("HCEL", "54"), E("HCD", "19"), E("HLENS", "32"))
-    cam_d.shift_y = E("HSHY", "0.05")
+    tgt = Vector((E("HCTX", "0.2"), E("HCTY", "-0.2"), E("HCTZ", "-0.9")))
+    orbit(tgt, E("HCAZ", "16"), E("HCEL", "56"), E("HCD", "14.5"), E("HLENS", "30"))
+    cam_d.shift_y = E("HSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -0.5, -1.4)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.35")
     # tweezers gripping the front edge of the lifted grass lid
     a = math.radians(E("HLID", "38")); edge = Vector((E("HTWX", "1.3"), OY - 2 * OY * math.cos(a) + 0.0, 2 * OY * math.sin(a) - 0.12))
     vdir = (edge - cam.location).normalized(); hd = Vector((E("HTWHX", "0.55"), E("HTWHY", "-0.45"), 1.0)).normalized()
     pose_tweez(edge, hd, vdir, 0.45, scale=E("TWSC", "1.0"))
-    sc.view_settings.exposure = E("HEXPO", "0.0")
+    sc.view_settings.exposure = E("HEXPO", "0.35")
 else:
-    show_coll("10_front", False); show_coll("30_tools", False); set_lid(E("NLID", "22"))
+    show_coll("10_front", False); show_coll("30_tools", False); set_lid(E("NLID", "62"))
     set_sun(E("NSUNEL", "40"), E("NSUNAZ", "150"), E("NSUN", "0.25"), (0.55, 0.65, 1.0), 3.0)
     bg.inputs[0].default_value = (*srgb("1a2a4a"), 1); bg.inputs[1].default_value = E("NWORLD", "0.12")
     set_lights(E("NLIGHTS", "1.6"))
-    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), E("NCTZ", "-1.6")))
-    orbit(tgt, E("NCAZ", "10"), E("NCEL", "16"), E("NCD", "25"), E("NLENS", "38"))
+    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), E("NCTZ", "-1.4")))
+    orbit(tgt, E("NCAZ", "12"), E("NCEL", "24"), E("NCD", "22"), E("NLENS", "36"))
     cam_d.shift_y = E("NSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -1.0, -1.8)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.6")
-    sc.view_settings.exposure = E("NEXPO", "0.3")
+    sc.view_settings.exposure = E("NEXPO", "0.5")
+    d = bpy.data.lights.new("L_moon_fill", 'AREA'); d.size = 14; d.energy = E("NFILL", "900"); d.color = (0.55, 0.68, 1.0)
+    o = new_obj("L_moon_fill", d, C["00_set"]); o.location = cam.location + Vector((-6, 4, 6)); o.rotation_euler = (Vector((0, -2.5, -2.5)) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
     # warm light leaking out of the half-open lid
     d = bpy.data.lights.new("L_lid_leak", 'AREA'); d.size = 2 * OX - 0.5; d.size_y = 1.0; d.shape = 'RECTANGLE'; d.energy = E("LEAKW", "40"); d.color = (1.0, 0.7, 0.4)
     o = new_obj("L_lid_leak", d, C["08_lights"]); o.location = (0, 0.6, -0.5); o.rotation_euler = (math.radians(180), 0, 0); o.visible_camera = False
