@@ -181,10 +181,10 @@ def state(f):
         elif f < T.LIFT[1]:
             deg = T.LID_OPEN * sst(ph(f, T.LIFT)); set_lid(deg); tip = lid_edge(deg); gap = 0.45
         elif f < T.CARRY[1]:
-            e = sst(ph(f, T.CARRY)); set_lid(T.LID_OPEN + 20 * e); LID.location = (0, OY + 7.0 * e, 8.0 * e); LID.hide_render = False
+            e = sst(ph(f, T.CARRY)); set_lid(T.LID_OPEN); LID.location = (11.0 * e, OY + 1.0 * e, 1.5 * e); LID.hide_render = False
             bpy.context.view_layer.update(); tip = LID.matrix_world @ Vector((1.3, -2 * OY, -0.12)); gap = 0.45
         else:
-            set_lid(T.LID_OPEN); LID.location = (0, OY + 7.0, 8.0)
+            set_lid(T.LID_OPEN); LID.location = (11.0, OY + 1.0, 1.5)
             for c_ in LID.children: c_.hide_render = True
             if f < T.DIG_P[1] + 4:
                 lev = lerp(0.0, DZR, ss(ph(f, T.DIG_R)))
