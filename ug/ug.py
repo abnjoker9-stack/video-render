@@ -572,6 +572,27 @@ o.visible_glossy = False; o.visible_camera = False; o.visible_transmission = Fal
 d = bpy.data.lights.new("L_room_fill", 'AREA'); d.size = 4.0; d.size_y = 2.5; d.shape = 'RECTANGLE'; d.energy = E("ROOMW", "90"); d.color = (1.0, 0.74, 0.5)
 o = new_obj("L_room_fill", d, C["08_lights"]); o.location = (0.8, -0.2, -0.25); o.rotation_euler = (0, 0, 0); o.visible_camera = False; o.visible_glossy = False; LIGHTS.append(o)
 
+# ====================================================================== SOIL LINERS (behind the bricks) + DIRT FILL for the dig
+bm = bmesh.new(); LT = 0.12; LZ0 = PZB - 0.3
+bm_box(bm, (0, OY + LT / 2, (LZ0) / 2), (2 * OX + 2 * LT, LT, -LZ0))
+bm_box(bm, (-OX - LT / 2, 0, LZ0 / 2), (LT, 2 * OY, -LZ0)); bm_box(bm, (OX + LT / 2, 0, LZ0 / 2), (LT, 2 * OY, -LZ0))
+obj("02_liner", bm, [M["soilcut"]], "02_bg")
+bm = bmesh.new(); bm_box(bm, (0, -OY - LT / 2, LZ0 / 2), (2 * OX + 2 * LT, LT, -LZ0)); obj("10_liner_front", bm, [M["soilcut"]], "10_front")
+bm = bmesh.new(); zt = FZ - 0.16; zb = PZB - 0.12
+bm_box(bm, ((PX1 + 0.1 + OX) / 2, 0, (zt + zb) / 2), (OX - PX1 - 0.1, 2 * OY, zt - zb))
+bm_box(bm, ((-OX + PX1 + 0.1) / 2, (PY1 + 0.1 + OY) / 2, (zt + zb) / 2), (PX1 + 0.1 + OX, OY - PY1 - 0.1, zt - zb))
+bm_box(bm, (0, 0, zb - 0.1), (2 * OX, 2 * OY, 0.2))
+obj("02_pitfloor", bm, [M["soilcut"]], "02_bg")
+C["02_dirt"] = bpy.data.collections.new("02_dirt"); sc.collection.children.link(C["02_dirt"])
+DZR = FZ - 0.16; DZP = PZB - 0.12
+bm = bmesh.new(); bm_box(bm, (0, 0, DZR / 2), (2 * OX - 0.01, 2 * OY - 0.01, -DZR))
+DIRT_R = obj("02_dirt_room", bm, [M["soilcut"]], "02_dirt")
+bm = bmesh.new(); bm_box(bm, ((PX0 + PX1) / 2, (PY0 + PY1) / 2, DZP / 2), (PX1 - PX0 + 0.19, PY1 - PY0 + 0.19, -DZP))
+DIRT_P = obj("02_dirt_pool", bm, [M["soilcut"]], "02_dirt")
+for _o in (DIRT_R, DIRT_P):
+    _d = _o.modifiers.new("sub", 'SUBSURF'); _d.levels = _d.render_levels = 3; _d.subdivision_type = 'SIMPLE'
+    _d = _o.modifiers.new("disp", 'DISPLACE'); _t = bpy.data.textures.new("dirtn", 'CLOUDS'); _t.noise_scale = 0.3; _d.texture = _t; _d.strength = 0.08
+
 # ====================================================================== LID (grass trapdoor, hinged on the back edge)
 LIDT = 0.38
 LID = bpy.data.objects.new("09_lid", None); C["09_lid"].objects.link(LID); LID.location = (0, OY, 0)
@@ -754,7 +775,7 @@ if MODE == "hook":
     vdir = (edge - cam.location).normalized(); hd = Vector((E("HTWHX", "0.35"), E("HTWHY", "-0.3"), 1.0)).normalized()
     pose_tweez(edge, hd, vdir, 0.45, scale=E("TWSC", "1.45"))
     sc.view_settings.exposure = E("HEXPO", "0.35")
-else:
+elif MODE == "night":
     show_coll("10_front", False); show_coll("30_tools", False); set_lid(E("NLID", "14"))
     set_sun(E("NSUNEL", "40"), E("NSUNAZ", "150"), E("NSUN", "0.25"), (0.55, 0.65, 1.0), 3.0)
     bg.inputs[0].default_value = (*srgb("1a2a4a"), 1); bg.inputs[1].default_value = E("NWORLD", "0.25")
@@ -787,4 +808,6 @@ r.image_settings.file_format = 'PNG'
 if os.environ.get("SAVEBLEND") == "1": bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "ug_%s.blend" % MODE))
 if MODE in ("hook", "night") and not os.environ.get("NORENDER"):
     r.filepath = os.path.abspath(ARG or (MODE + ".png")); bpy.ops.render.render(write_still=True)
+if MODE == "frames":
+    exec(open(os.path.join(HERE, "ug_anim.py")).read())
 print("DONE")
