@@ -175,18 +175,18 @@ M["mortar"] = mat_noise("mortar", ["9a8c74", "b3a58c", "a6977e"], scale=12, roug
 def tile_mat():
     m = bpy.data.materials.new("mosaic"); m.use_nodes = True; N, L, b = nodes(m)
     at = N.new("ShaderNodeAttribute"); at.attribute_name = "col"; L.new(at.outputs["Color"], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.12; b.inputs["Coat Weight"].default_value = 0.6; b.inputs["Coat Roughness"].default_value = 0.05
+    b.inputs["Roughness"].default_value = 0.15; b.inputs["Coat Weight"].default_value = 0.25; b.inputs["Coat Roughness"].default_value = 0.05
     return m
 M["tile"] = tile_mat()
 M["grout"] = mat_noise("grout", ["dfe8e6", "f1f5f2"], scale=20, rough=0.8, bump=0.1)
 def water_mat():
     m = bpy.data.materials.new("pool_water"); m.use_nodes = True; N, L, b = nodes(m)
-    b.inputs["Base Color"].default_value = (*srgb("c8fbf4"), 1); b.inputs["Roughness"].default_value = 0.0
+    b.inputs["Base Color"].default_value = (*srgb("8ff0e6"), 1); b.inputs["Roughness"].default_value = 0.0
     b.inputs["Transmission Weight"].default_value = 1.0; b.inputs["IOR"].default_value = 1.33
     tc = N.new("ShaderNodeTexCoord"); nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 3
     L.new(tc.outputs["Object"], nz.inputs["Vector"])
     bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.18; bp.inputs["Distance"].default_value = 0.05; L.new(nz.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs[0], b.inputs["Normal"])
-    va = N.new("ShaderNodeVolumeAbsorption"); va.inputs["Color"].default_value = (*srgb("7ff0e8"), 1); va.inputs["Density"].default_value = E("WDENS", "0.35")
+    va = N.new("ShaderNodeVolumeAbsorption"); va.inputs["Color"].default_value = (*srgb("40e0e0"), 1); va.inputs["Density"].default_value = E("WDENS", "0.5")
     L.new(va.outputs[0], N["Material Output"].inputs["Volume"])
     return m
 M["water"] = water_mat()
@@ -411,7 +411,7 @@ bm_box(bm, ((PX0 + PX1) / 2, PY1 + 0.05, (FZ + PZB) / 2 - 0.05), (PX1 - PX0 + 0.
 bm_box(bm, (PX0 - 0.05, (PY0 + PY1) / 2, (FZ + PZB) / 2 - 0.05), (0.1, PY1 - PY0, PDP + 0.1))
 obj("04_shell", bm, [M["grout"]], "04_pool")
 bm = bmesh.new(); bm_box(bm, ((PX0 + PX1) / 2, PY0 - 0.05, (FZ + PZB) / 2 - 0.05), (PX1 - PX0 + 0.2, 0.1, PDP + 0.1)); obj("10_shell_front", bm, [M["grout"]], "10_front")
-TILE_PAL = [srgb(h) for h in ("1fb3c4", "33c6d0", "52d6da", "0f9db5", "68dfe0", "2aa9c9", "86e8e6", "1590a8", "40bcd6")]
+TILE_PAL = [srgb(h) for h in ("0fa8c0", "1cbcd0", "2ccad6", "0a8fb0", "3fd3dc", "1597c0", "55dde0", "0c7fa8", "22b0d6")]
 TILE_DARK = [srgb(h) for h in ("0e5f88", "12709a", "0b4f78")]
 def tiles(name, coll, origin, u, v, nu, nv, normal, seed, band_top=False):
     random.seed(seed); bm = bmesh.new(); cols = []; S_ = 0.16; G = 0.022
@@ -740,17 +740,17 @@ def set_lights(k):
         o_.data.energy = base * k
 
 if MODE == "hook":
-    show_coll("11_night", False); set_lid(E("HLID", "58"))
+    show_coll("11_night", False); set_lid(E("HLID", "48"))
     set_sun(E("HSUNEL", "22"), E("HSUNAZ", "130"), E("HSUN", "6.0"), (1.0, 0.74, 0.48), 2.0)
     bg.inputs[0].default_value = (*srgb("f0d2a8"), 1); bg.inputs[1].default_value = E("HWORLD", "0.7")
     set_lights(E("HLIGHTS", "1.0"))
     tgt = Vector((E("HCTX", "0.2"), E("HCTY", "-0.2"), E("HCTZ", "-0.9")))
-    orbit(tgt, E("HCAZ", "16"), E("HCEL", "56"), E("HCD", "14.5"), E("HLENS", "30"))
+    orbit(tgt, E("HCAZ", "16"), E("HCEL", "63"), E("HCD", "15"), E("HLENS", "30"))
     cam_d.shift_y = E("HSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -0.5, -1.4)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.35")
     # tweezers gripping the front edge of the lifted grass lid
-    a = math.radians(E("HLID", "58")); edge = Vector((E("HTWX", "1.3"), OY - 2 * OY * math.cos(a) + 0.0, 2 * OY * math.sin(a) - 0.12))
+    a = math.radians(E("HLID", "48")); edge = Vector((E("HTWX", "1.3"), OY - 2 * OY * math.cos(a) + 0.0, 2 * OY * math.sin(a) - 0.12))
     vdir = (edge - cam.location).normalized(); hd = Vector((E("HTWHX", "0.35"), E("HTWHY", "-0.3"), 1.0)).normalized()
     pose_tweez(edge, hd, vdir, 0.45, scale=E("TWSC", "1.45"))
     sc.view_settings.exposure = E("HEXPO", "0.35")
@@ -759,8 +759,8 @@ else:
     set_sun(E("NSUNEL", "40"), E("NSUNAZ", "150"), E("NSUN", "0.25"), (0.55, 0.65, 1.0), 3.0)
     bg.inputs[0].default_value = (*srgb("1a2a4a"), 1); bg.inputs[1].default_value = E("NWORLD", "0.25")
     set_lights(E("NLIGHTS", "1.6"))
-    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), E("NCTZ", "-1.4")))
-    orbit(tgt, E("NCAZ", "12"), E("NCEL", "24"), E("NCD", "22"), E("NLENS", "36"))
+    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), E("NCTZ", "-1.0")))
+    orbit(tgt, E("NCAZ", "12"), E("NCEL", "22"), E("NCD", "19.5"), E("NLENS", "36"))
     cam_d.shift_y = E("NSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -1.0, -1.8)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.6")
