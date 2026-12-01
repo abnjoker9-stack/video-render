@@ -1,0 +1,76 @@
+name: ug-anim
+on:
+  workflow_dispatch:
+    inputs:
+      samp:
+        default: '16'
+      rx:
+        default: '540'
+      ry:
+        default: '960'
+      out:
+        default: 'ug_preview'
+      envs:
+        default: 'X=1'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender 4.3
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+          sleep $(( ${{ matrix.part }} * 2 ))
+          F=blender-4.3.2-linux-x64.tar.xz
+          for i in 1 2 3 4 5; do
+            for U in https://download.blender.org/release/Blender4.3/$F https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/$F https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.3/$F; do
+              wget -q -O $F "$U" && tar -tf $F > /dev/null 2>&1 && break 2
+              echo "failed $U"; sleep 5
+            done
+          done
+          tar -xf $F
+      - name: Render frames
+        env:
+          SAMP: ${{ github.event.inputs.samp }}
+          RX: ${{ github.event.inputs.rx }}
+          RY: ${{ github.event.inputs.ry }}
+        run: |
+          mkdir -p frames
+          P=${{ matrix.part }}
+          FR=$(seq -s, $P 20 575)
+          env ${{ github.event.inputs.envs }} FRAMES=$FR ./blender-4.3.2-linux-x64/blender -b -noaudio -P ug/ug.py -- frames 2>&1 | grep -E "Error|Traceback|FRAME|line " | tail -n 40
+          ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: frames/
+  assemble:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: Build video
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls frames | wc -l
+          ffmpeg -y -framerate 24 -start_number 0 -i frames/%04d.png -i ug/ug_audio.wav -vf "scale=1080:1920:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 17 -r 24 -c:a aac -b:a 192k -shortest -movflags +faststart ug/out/${{ github.event.inputs.out }}.mp4
+      - name: Commit video
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add ug/out/${{ github.event.inputs.out }}.mp4
+          git commit -m "ug ${{ github.event.inputs.out }} [skip ci]" || echo "nothing"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
