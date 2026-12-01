@@ -336,7 +336,7 @@ clover("01_clover_back", "01_ground", 50, ((-7, 7), (OY + 0.3, 8)), keep_back, 3
 def brick_wall(name, coll, a, b, z0, z1, inward, seed):
     """wall along segment a->b (horizontal), bricks fill thickness WT on the 'outward' side of the inner face line"""
     random.seed(seed); bm = bmesh.new(); rv = []
-    a, b = Vector(a), Vector(b); L_ = (b - a).length; T = (b - a).normalized(); Nn = Vector(inward)
+    a, b = Vector((a[0], a[1], 0.0)), Vector((b[0], b[1], 0.0)); L_ = (b - a).length; T = (b - a).normalized(); Nn = Vector(inward)
     BL, BH, G = 0.42, 0.16, 0.026; rows = int((z1 - z0) / (BH + G))
     for r in range(rows):
         z = z0 + r * (BH + G) + BH / 2 + G
