@@ -131,6 +131,7 @@ def light_env(P, Q, t):
 def lid_edge(deg, x=1.3):
     a = math.radians(deg); return Vector((x, OY - 2 * OY * math.cos(a), 2 * OY * math.sin(a) - 0.12))
 HD = Vector((0.35, -0.3, 1.0)).normalized()
+HDB = Vector((0.75, 0.2, 1.0)).normalized()
 def tweez_at(tip, gap=0.3, sc_=1.45, hd=HD):
     show_coll("30_tools", True); bpy.context.view_layer.update()
     pose_tweez(tip, hd, (tip - cam.location).normalized(), gap, scale=sc_)
@@ -139,6 +140,8 @@ TW_OFF = Vector((3.5, -6.0, 9.0))
 # ---------------------------------------------------------------- per-frame state
 def state(f):
     full = f < T.HOOK[1] or f >= T.NIGHT[0]
+    LID.location = (0, OY, 0)
+    for c_ in LID.children: c_.hide_render = False
     night = T.NIGHT[0] <= f < T.NIGHT[1]
     show_coll("11_night", night); show_coll("10_front", not night)
     # --- built pieces
@@ -177,8 +180,12 @@ def state(f):
             set_lid(0.0); e = ss(ph(f, T.GRAB)); tip = vlerp(TW_OFF, lid_edge(0.0) + Vector((0, 0, 0.05)), e); gap = lerp(0.9, 0.45, e)
         elif f < T.LIFT[1]:
             deg = T.LID_OPEN * sst(ph(f, T.LIFT)); set_lid(deg); tip = lid_edge(deg); gap = 0.45
+        elif f < T.CARRY[1]:
+            e = sst(ph(f, T.CARRY)); set_lid(T.LID_OPEN + 20 * e); LID.location = (0, OY + 7.0 * e, 8.0 * e); LID.hide_render = False
+            bpy.context.view_layer.update(); tip = LID.matrix_world @ Vector((1.3, -2 * OY, -0.12)); gap = 0.45
         else:
-            set_lid(T.LID_OPEN)
+            set_lid(T.LID_OPEN); LID.location = (0, OY + 7.0, 8.0)
+            for c_ in LID.children: c_.hide_render = True
             if f < T.DIG_P[1] + 4:
                 lev = lerp(0.0, DZR, ss(ph(f, T.DIG_R)))
                 if f >= T.DIG_P[0] - 2:
@@ -208,7 +215,7 @@ def state(f):
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((0, -0.5, -1.4)) - cam.location).length if not night else (Vector((0, -1.0, -1.8)) - cam.location).length
     if tip is None or night: show_coll("30_tools", False)
-    else: tweez_at(tip, gap)
+    else: tweez_at(tip, gap, hd=HD if (f < T.LIFT[0] or f >= T.CLOSE[0]) else HDB)
 
 r.use_persistent_data = True
 if os.environ.get("CHECK"):
@@ -216,7 +223,8 @@ if os.environ.get("CHECK"):
         sc.frame_set(f); state(f); bpy.context.view_layer.update()
         r.filepath = os.path.abspath("frames/c%04d.png" % f); bpy.ops.render.render(write_still=True)
 else:
-    S0 = int(os.environ.get("START", "0")); S1 = int(os.environ.get("END", str(T.END - 1)))
-    for f in range(S0, min(S1, T.END - 1) + 1):
+    if os.environ.get("FRAMES"): FL = [int(x) for x in os.environ["FRAMES"].split(",") if x.strip()]
+    else: FL = list(range(int(os.environ.get("START", "0")), int(os.environ.get("END", str(T.END - 1))) + 1))
+    for f in FL:
         sc.frame_set(f); state(f); bpy.context.view_layer.update()
         r.filepath = os.path.abspath("frames/%04d.png" % f); bpy.ops.render.render(write_still=True); print("FRAME", f, flush=True)
