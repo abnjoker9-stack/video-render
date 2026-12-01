@@ -2,9 +2,10 @@
 FPS = 24; END = 576
 HOOK = (0, 36)          # lifted lid opens a bit more, glowing pool below
 GRAB = (36, 48)         # untouched grass, tweezers come down and grab the edge
-LIFT = (48, 72)         # lid swings open
-DIG_R = (72, 118)       # dirt goes down to the room floor
-DIG_P = (118, 146)      # pool pit
+LIFT = (48, 66)         # lid swings open
+CARRY = (66, 80)        # tweezers carry the lid away (out of frame)
+DIG_R = (80, 120)       # dirt goes down to the room floor
+DIG_P = (120, 146)      # pool pit
 WALLS = (150, 228)      # bricks row by row
 RIM = 228
 SHELL = 234
