@@ -219,13 +219,13 @@ def rind_mat(name, glow=0.0):
         b.inputs["Emission Color"].default_value = (*srgb("e8180e"), 1); b.inputs["Emission Strength"].default_value = glow
     return m
 M["rind"] = rind_mat("rind", E("RGLOW", "0.0") if MODE == "hook" else E("RGLOWN", "0.35"))
-M["pith"] = mat_noise("pith", ["eccf9e", "f6e3c0", "e8c08c"], scale=9, rough=0.55, bump=0.25)
-M["aril"] = flat("aril", "c0061c", 0.12, coat=1.0)
+M["pith"] = mat_noise("pith", ["e2a67e", "f0c49a", "d98a6a"], scale=9, rough=0.55, bump=0.25)
+M["aril"] = flat("aril", "a3001a", 0.1, coat=1.0)
 _ab = M["aril"].node_tree.nodes["Principled BSDF"]
 _ab.inputs["Subsurface Weight"].default_value = E("ARSSS", "0.5"); _ab.inputs["Subsurface Radius"].default_value = (1.0, 0.05, 0.08); _ab.inputs["Subsurface Scale"].default_value = 0.08
 _ab.inputs["Emission Color"].default_value = (*srgb("ff1030"), 1); _ab.inputs["Emission Strength"].default_value = E("AREM", "0.05")
 M["juice"] = flat("juice", "5e0010", 0.08, coat=1.0)
-M["fly"] = light_mat("firefly", "fff6b0", "f2ff8a", strength=E("FLY", "30"))
+M["fly"] = light_mat("firefly", "ffe27a", "ffcc33", strength=E("FLY", "7"))
 
 # ====================================================================== LAYOUT (1 unit ~ 2.5 cm of the miniature)
 S = 4.0; BH = 0.7                       # half size of the square base, slab height
@@ -249,7 +249,7 @@ def on_base(x, y, m=0.06): return abs(x) < S - m and abs(y) < S - m
 def keep_green(x, y): return on_base(x, y) and not in_patch(x, y)
 
 # ====================================================================== TABLE + BASE
-bm = bmesh.new(); r_ = bmesh.ops.create_grid(bm, x_segments=4, y_segments=4, size=260)
+bm = bmesh.new(); r_ = bmesh.ops.create_grid(bm, x_segments=4, y_segments=4, size=110)
 o = obj("01_table", bm, [M["table"]], "01_table"); o.rotation_euler = (0, 0, math.radians(8)); box_uv(o, 0.09)
 bm = bmesh.new(); bm_box(bm, (0, 0, BH / 2), (2 * S + 0.16, 2 * S + 0.16, BH))
 o = obj("02_base", bm, [M["base"]], "02_base"); bevel(o, 0.05, 3)
@@ -368,7 +368,7 @@ def aril(bm, c, r, axis, cols=None):
 
 def build_cracked():
     R = E("FR", "1.0")
-    n = Vector((E("CNX", "0.15"), E("CNY", "-0.55"), E("CNZ", "0.82"))).normalized()   # crack plane normal (faces camera/up)
+    n = Vector((E("CNX", "0.1"), E("CNY", "-0.35"), E("CNZ", "0.93"))).normalized()   # crack plane normal (faces camera/up)
     pc = Vector((0, 0, E("CPZ", "0.05")))
     parts = []
     for which in ("bowl", "cap"):
@@ -391,16 +391,16 @@ def build_cracked():
         out = n if which == "bowl" else -n
         rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * 0.84
         bma = bmesh.new(); random.seed(41 if which == "bowl" else 42)
-        step = E("ARSTEP", "0.16") * R; ix = int(rr / step) + 1
+        step = E("ARSTEP", "0.12") * R; ix = int(rr / step) + 1
         for i in range(-ix, ix + 1):
             for j in range(-ix, ix + 1):
                 x_ = (i + 0.5 * (j % 2)) * step + rnd(-0.03, 0.03); y_ = j * step * 0.88 + rnd(-0.03, 0.03)
                 if x_ * x_ + y_ * y_ > rr * rr: continue
-                if random.random() < E("ARGAP", "0.12"): continue        # little gaps show the pale pith
+                if random.random() < E("ARGAP", "0.05"): continue        # little gaps show the pale pith
                 p = pc + u * x_ + w * y_ + out * rnd(0.03, 0.08) * R
                 ax = (out * 1.0 + u * rnd(-0.5, 0.5) + w * rnd(-0.5, 0.5))
-                aril(bma, p, R * rnd(0.075, 0.095), ax)
-                if random.random() < 0.25: aril(bma, p + out * 0.1 * R + u * rnd(-0.05, 0.05), R * rnd(0.07, 0.09), ax)
+                aril(bma, p, R * rnd(0.065, 0.08), ax)
+                if random.random() < E("AR2", "0.55"): aril(bma, p + out * 0.09 * R + u * rnd(-0.06, 0.06) + w * rnd(-0.06, 0.06), R * rnd(0.06, 0.078), ax + u * rnd(-0.6, 0.6))
         o = obj("04_" + which, bm, [M["rind"], M["pith"], M["aril"]], "04_fruit")
         oa = obj("04_" + which + "_arils", bma, [M["aril"]], "04_fruit"); oa.parent = o
         parts.append((o, out))
@@ -408,7 +408,7 @@ def build_cracked():
     # bowl: sits in the little crater, cut face up toward the camera
     bowl.location = (IMP.x, IMP.y, 0); bowl.rotation_euler = (math.radians(E("BRX", "8")), math.radians(E("BRY", "-10")), 0)
     # cap: tipped over to the right-back, its red inside facing the camera
-    tgt = Vector((E("CTX", "-0.15"), E("CTY", "-0.75"), E("CTZ", "0.65"))).normalized()
+    tgt = Vector((E("CTX", "0.6"), E("CTY", "-0.3"), E("CTZ", "-0.75"))).normalized()
     q = (-n).rotation_difference(tgt); cap.rotation_mode = 'QUATERNION'; cap.rotation_quaternion = q
     cap.location = (IMP.x + E("CAPX", "1.75"), IMP.y + E("CAPY", "0.55"), 0)
     bpy.context.view_layer.update()
@@ -418,7 +418,7 @@ def build_cracked():
     # spilled arils + juice drops + thrown soil crumbs
     random.seed(77); bm = bmesh.new(); bmj = bmesh.new(); bmc = bmesh.new()
     spill_dir = Vector((E("SPX", "-0.25"), E("SPY", "-1.0"))).normalized()
-    for k in range(int(E("SPILL", "70"))):
+    for k in range(int(E("SPILL", "110"))):
         d = 0.9 + 1.5 * random.random() ** 1.6; a = rnd(-0.9, 0.9)
         v2 = Vector((spill_dir.x * math.cos(a) - spill_dir.y * math.sin(a), spill_dir.x * math.sin(a) + spill_dir.y * math.cos(a))) * d
         x, y = IMP.x + v2.x, IMP.y + v2.y
@@ -482,10 +482,13 @@ def build_tree():
     # hanging glowing pomegranates
     random.seed(5); bmf = bmesh.new(); bms = bmesh.new(); fruits = []
     cand = sorted(blobs, key=lambda b: -(Vector((b[0].x, b[0].y)) - TRK).length)
-    for k in range(int(E("NFRUIT", "12"))):
+    NF = int(E("NFRUIT", "11"))
+    for k in range(200):
+        if len(fruits) >= NF: break
         c, r = cand[k % len(cand)]
-        a = math.atan2(c.y - TRK.y, c.x - TRK.x) + rnd(-0.9, 0.9) + (0.6 if k >= len(cand) else 0)
-        dz = rnd(-0.75, -0.25); d = Vector((math.cos(a), math.sin(a), dz)).normalized()
+        a = math.atan2(c.y - TRK.y, c.x - TRK.x) + rnd(-1.2, 1.2)
+        if k % 2 == 0: a = math.atan2(-1.0, rnd(-0.8, 0.8))      # favour the camera side
+        dz = rnd(-0.75, -0.2); d = Vector((math.cos(a), math.sin(a), dz)).normalized()
         R = rnd(0.3, 0.4); p = c + Vector((d.x * r, d.y * r, d.z * r * 0.82)) * 1.02 + d * R * 0.6 + Vector((0, 0, -R * 0.4))
         if any((p - q).length < 0.85 for q in fruits): continue
         fruits.append(p)
@@ -530,28 +533,45 @@ def area(name, target, az, el, dist, energy, col, size=6):
     o.location = t + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * dist
     o.rotation_euler = (t - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; return o
 
+
+def backdrop(cols, strength):
+    """soft gradient sky card far behind the table (camera-only, out of focus)"""
+    bm = bmesh.new(); vs = [bm.verts.new(p) for p in ((-90, 48, -2), (90, 48, -2), (90, 48, 70), (-90, 48, 70))]; bm.faces.new(vs)
+    m = bpy.data.materials.new("backdrop"); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; N.remove(N["Principled BSDF"])
+    tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sp.inputs[0])
+    cr = N.new("ShaderNodeValToRGB"); e = cr.color_ramp.elements
+    e[0].position = cols[0][0]; e[0].color = (*srgb(cols[0][1]), 1); e[1].position = cols[-1][0]; e[1].color = (*srgb(cols[-1][1]), 1)
+    for p_, h_ in cols[1:-1]: e.new(p_).color = (*srgb(h_), 1)
+    L.new(sp.outputs["Z"], cr.inputs[0]); em = N.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = strength
+    L.new(cr.outputs[0], em.inputs["Color"]); L.new(em.outputs[0], N["Material Output"].inputs["Surface"])
+    o = obj("00_backdrop", bm, [m], "00_set")
+    for a in ("visible_diffuse", "visible_glossy", "visible_shadow", "visible_transmission", "visible_volume_scatter"): setattr(o, a, False)
+    return o
+
 if MODE == "hook":
     build_cracked()
+    backdrop([(0.0, "2a160c"), (0.12, "1a1018"), (0.4, "070912")], E("HBACK", "1.0"))
     g0 = gz(IMP.x, IMP.y)
-    bg.inputs[0].default_value = (*srgb("0b0f1c"), 1); bg.inputs[1].default_value = E("HWORLD", "0.35")
-    spot("L_key", (IMP.x, IMP.y, g0), E("HKAZ", "-35"), E("HKEL", "32"), 26, E("HKEY", "42000"), (1.0, 0.72, 0.45), size=E("HKSZ", "38"), blend=0.9, radius=2.5)
+    bg.inputs[0].default_value = (*srgb("0b0f1c"), 1); bg.inputs[1].default_value = E("HWORLD", "0.2")
+    spot("L_key", (IMP.x, IMP.y, g0), E("HKAZ", "-35"), E("HKEL", "32"), 26, E("HKEY", "42000"), (1.0, 0.72, 0.45), size=E("HKSZ", "24"), blend=0.9, radius=2.5)
     area("L_rim", (IMP.x, IMP.y, g0 + 0.5), E("HRAZ", "150"), 25, 14, E("HRIM", "2500"), (1.0, 0.55, 0.3), size=5)
     area("L_fill", (IMP.x, IMP.y, g0), 20, 40, 16, E("HFILL", "500"), (0.6, 0.7, 1.0), size=10)
-    tgt = Vector((IMP.x + E("HCTX", "0.55"), IMP.y + E("HCTY", "-0.35"), g0 + E("HCTZ", "0.35")))
-    orbit(tgt, E("HCAZ", "8"), E("HCEL", "34"), E("HCD", "12.5"), E("HLENS", "50"))
+    tgt = Vector((IMP.x + E("HCTX", "0.8"), IMP.y + E("HCTY", "-0.2"), g0 + E("HCTZ", "0.2")))
+    orbit(tgt, E("HCAZ", "10"), E("HCEL", "42"), E("HCD", "15.5"), E("HLENS", "50"))
     cam_d.shift_y = E("HSHY", "0.0")
     bpy.context.view_layer.update()
-    cam_d.dof.focus_distance = (Vector((IMP.x + 0.4, IMP.y - 0.4, g0 + 0.5)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.5")
+    cam_d.dof.focus_distance = (Vector((IMP.x + 0.5, IMP.y - 0.3, g0 + 0.5)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.5")
     sc.view_settings.exposure = E("HEXPO", "0.0")
 elif MODE == "night":
     build_tree()
+    backdrop([(0.0, "a8482a"), (0.08, "5a2c4a"), (0.22, "1c1e4a"), (0.5, "070b1e")], E("NBACK", "1.0"))
     g0 = gz(TRK.x, TRK.y)
     bg.inputs[0].default_value = (*srgb("0d1630"), 1); bg.inputs[1].default_value = E("NWORLD", "0.4")
-    area("L_moon", (0, 0, g0 + 3), E("NMAZ", "160"), 40, 20, E("NMOON", "5000"), (0.55, 0.68, 1.0), size=10)
+    area("L_moon", (0, 0, g0 + 3), E("NMAZ", "160"), 40, 20, E("NMOON", "9000"), (0.55, 0.68, 1.0), size=10)
     area("L_bluefill", (0, 0, g0 + 2), -25, 25, 20, E("NFILL", "1200"), (0.5, 0.62, 1.0), size=14)
     spot("L_dusk", (0, 0, g0 + 1), E("NDAZ", "-60"), 12, 28, E("NDUSK", "14000"), (1.0, 0.5, 0.25), size=40, blend=0.9, radius=3)
     tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), g0 + E("NCTZ", "3.3")))
-    orbit(tgt, E("NCAZ", "18"), E("NCEL", "16"), E("NCD", "22.5"), E("NLENS", "50"))
+    orbit(tgt, E("NCAZ", "18"), E("NCEL", "16"), E("NCD", "20.5"), E("NLENS", "50"))
     cam_d.shift_y = E("NSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((TRK.x, TRK.y - 1.0, g0 + 2.0)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.3")
