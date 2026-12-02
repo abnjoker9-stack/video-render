@@ -194,7 +194,7 @@ M["soil_dark"] = mat_noise("soil_dark", ["1c1008", "2e1c10"], scale=8.0, rough=0
 M["table"] = pbr("table_wood", "fine_grained_wood", uvscale=1.0, tint="e0a068", rough_mul=0.8)
 _tn = M["table"].node_tree; _tb = _tn.nodes["Principled BSDF"]; _src = _tb.inputs["Base Color"].links[0].from_socket
 _tc = _tn.nodes.new("ShaderNodeTexCoord"); _vl = _tn.nodes.new("ShaderNodeVectorMath"); _vl.operation = 'LENGTH'; _tn.links.new(_tc.outputs["Object"], _vl.inputs[0])
-_mr = _tn.nodes.new("ShaderNodeMapRange"); _mr.inputs["From Min"].default_value = E("TFADE0", "4.6"); _mr.inputs["From Max"].default_value = E("TFADE1", "10"); _mr.inputs["To Min"].default_value = 1.0; _mr.inputs["To Max"].default_value = E("TFADEK", "0.08")
+_mr = _tn.nodes.new("ShaderNodeMapRange"); _mr.inputs["From Min"].default_value = E("TFADE0", "4.3"); _mr.inputs["From Max"].default_value = E("TFADE1", "7"); _mr.inputs["To Min"].default_value = 1.0; _mr.inputs["To Max"].default_value = E("TFADEK", "0.03")
 _tn.links.new(_vl.outputs["Value"], _mr.inputs["Value"])
 _mx = _tn.nodes.new("ShaderNodeMix"); _mx.data_type = 'RGBA'; _mx.blend_type = 'MULTIPLY'; _mx.inputs[0].default_value = 1.0
 _tn.links.new(_src, _mx.inputs[6]); _tn.links.new(_mr.outputs[0], _mx.inputs[7]); _tn.links.new(_mx.outputs[2], _tb.inputs["Base Color"])   # table fades to dark away from the diorama
@@ -225,7 +225,7 @@ def rind_mat(name, glow=0.0):
         b.inputs["Emission Color"].default_value = (*srgb("e8180e"), 1); b.inputs["Emission Strength"].default_value = glow
     return m
 M["rind"] = rind_mat("rind", E("RGLOW", "0.0") if MODE == "hook" else E("RGLOWN", "0.35"))
-M["pith"] = mat_noise("pith", ["e2a67e", "f0c49a", "d98a6a"], scale=9, rough=0.55, bump=0.25)
+M["pith"] = mat_noise("pith", ["d08a5e", "e0aa78", "c46e52"], scale=9, rough=0.55, bump=0.25)
 M["aril"] = flat("aril", "a3001a", 0.1, coat=1.0)
 _ab = M["aril"].node_tree.nodes["Principled BSDF"]
 _ab.inputs["Subsurface Weight"].default_value = E("ARSSS", "0.5"); _ab.inputs["Subsurface Radius"].default_value = (1.0, 0.05, 0.08); _ab.inputs["Subsurface Scale"].default_value = 0.08
@@ -395,7 +395,7 @@ def build_cracked():
         bmesh.ops.triangulate(bm, faces=cap_faces)
         # arils packed on the cut face (bulging out of it)
         out = n if which == "bowl" else -n
-        rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * E("ARCOV", "0.93")
+        rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * E("ARCOV", "0.97")
         bma = bmesh.new(); random.seed(41 if which == "bowl" else 42)
         step = E("ARSTEP", "0.12") * R; ix = int(rr / step) + 1
         for i in range(-ix, ix + 1):
