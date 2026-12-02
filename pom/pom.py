@@ -170,6 +170,24 @@ def blade(bm, cols, p, h, w, seed):
         if prev: f = bm.faces.new((prev[0], prev[1], vr, vl)); f.smooth = True
         prev = (vl, vr)
 
+
+# fast primitives: copy a cached template (bmesh ops on a huge bmesh are O(N) per call)
+_TPL = {}
+def _tpl(sub):
+    if sub not in _TPL:
+        b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=sub, radius=1.0)
+        _TPL[sub] = ([v.co.copy() for v in b.verts], [[v.index for v in f.verts] for f in (b.verts.index_update() or b.faces)]); b.free()
+    return _TPL[sub]
+def fsphere(bm, c, r, sub=2, sc_=(1, 1, 1), rotq=None, warp=None):
+    co, fs = _tpl(sub); c = Vector(c); vs = []
+    for p in co:
+        q = Vector((p.x * sc_[0], p.y * sc_[1], p.z * sc_[2])) * r
+        if warp: q = warp(q)
+        if rotq is not None: q = rotq @ q
+        vs.append(bm.verts.new(c + q))
+    for f in fs: bm.faces.new([vs[i] for i in f]).smooth = True
+    return vs
+
 # ====================================================================== MATERIALS (procedural + CC0 wood)
 M["soil"] = mat_noise("soil", ["241509", "3a2414", "4f321c", "2e1c0f"], scale=6.0, rough=0.95, bump=0.7)
 M["soil_dark"] = mat_noise("soil_dark", ["1c1008", "2e1c10"], scale=8.0, rough=0.9, bump=0.5)
@@ -198,9 +216,9 @@ def rind_mat(name, glow=0.0):
     N, L, b = nodes(m); b.inputs["Coat Weight"].default_value = 0.6; b.inputs["Coat Roughness"].default_value = 0.12
     b.inputs["Subsurface Weight"].default_value = 0.15; b.inputs["Subsurface Radius"].default_value = (0.6, 0.1, 0.08)
     if glow:
-        b.inputs["Emission Color"].default_value = (*srgb("ff3a24"), 1); b.inputs["Emission Strength"].default_value = glow
+        b.inputs["Emission Color"].default_value = (*srgb("e8180e"), 1); b.inputs["Emission Strength"].default_value = glow
     return m
-M["rind"] = rind_mat("rind", E("RGLOW", "0.0") if MODE == "hook" else E("RGLOWN", "1.2"))
+M["rind"] = rind_mat("rind", E("RGLOW", "0.0") if MODE == "hook" else E("RGLOWN", "0.35"))
 M["pith"] = mat_noise("pith", ["eccf9e", "f6e3c0", "e8c08c"], scale=9, rough=0.55, bump=0.25)
 M["aril"] = flat("aril", "c0061c", 0.12, coat=1.0)
 _ab = M["aril"].node_tree.nodes["Principled BSDF"]
@@ -231,7 +249,7 @@ def on_base(x, y, m=0.06): return abs(x) < S - m and abs(y) < S - m
 def keep_green(x, y): return on_base(x, y) and not in_patch(x, y)
 
 # ====================================================================== TABLE + BASE
-bm = bmesh.new(); r_ = bmesh.ops.create_grid(bm, x_segments=4, y_segments=4, size=70)
+bm = bmesh.new(); r_ = bmesh.ops.create_grid(bm, x_segments=4, y_segments=4, size=260)
 o = obj("01_table", bm, [M["table"]], "01_table"); o.rotation_euler = (0, 0, math.radians(8)); box_uv(o, 0.09)
 bm = bmesh.new(); bm_box(bm, (0, 0, BH / 2), (2 * S + 0.16, 2 * S + 0.16, BH))
 o = obj("02_base", bm, [M["base"]], "02_base"); bevel(o, 0.05, 3)
@@ -265,7 +283,7 @@ def moss(n, seed):
             px, py = x + math.cos(a) * d, y + math.sin(a) * d
             if not on_base(px, py, 0.04) or in_patch(px, py): continue
             rr = rnd(0.06, 0.13) * (1.2 - d / r0 * 0.4)
-            vs = bm_sphere(bm, (px, py, gz(px, py) + rr * 0.25), rr, 0, sub=2, sc_=(1, 1, rnd(0.55, 0.85)))
+            vs = fsphere(bm, (px, py, gz(px, py) + rr * 0.25), rr, 2, (1, 1, rnd(0.55, 0.85)))
             jit = rnd(0.85, 1.15); c = tuple(min(1, ch * jit) for ch in base); cols.extend([c] * len(vs))
     me = mesh_from_bm("03_moss", bm, [M["moss"]]); add_attr(me, "col", cols, 'FLOAT_COLOR'); return new_obj("03_moss", me, C["03_ground"])
 moss(int(E("MOSSN", "900")), 5)
@@ -344,11 +362,9 @@ def fruit_bm(bm, R, crown=True, mi=0):
             bmesh.ops.transform(bm, matrix=Matrix.Translation((b0 + tip) / 2) @ q.to_matrix().to_4x4(), verts=vs2)
     return bm
 def aril(bm, c, r, axis, cols=None):
-    vs = bm_sphere(bm, (0, 0, 0), 1.0, 0, sub=2, sc_=(r * 0.82, r * 0.82, r * 1.25))
-    for v in vs: v.co.x += 0.25 * r * v.co.z / (r * 1.25) * v.co.z / (r * 1.25)  # slight teardrop/facet
     q = Vector((0, 0, 1)).rotation_difference(axis.normalized())
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(c)) @ q.to_matrix().to_4x4(), verts=vs)
-    return vs
+    def warp(p): return Vector((p.x + 0.25 * r * (p.z / (r * 1.25)) ** 2, p.y, p.z))
+    return fsphere(bm, c, r, 2, (0.82, 0.82, 1.25), rotq=q, warp=warp)
 
 def build_cracked():
     R = E("FR", "1.0")
@@ -374,7 +390,7 @@ def build_cracked():
         # arils packed on the cut face (bulging out of it)
         out = n if which == "bowl" else -n
         rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * 0.84
-        newv = []; random.seed(41 if which == "bowl" else 42)
+        bma = bmesh.new(); random.seed(41 if which == "bowl" else 42)
         step = E("ARSTEP", "0.16") * R; ix = int(rr / step) + 1
         for i in range(-ix, ix + 1):
             for j in range(-ix, ix + 1):
@@ -383,11 +399,10 @@ def build_cracked():
                 if random.random() < E("ARGAP", "0.12"): continue        # little gaps show the pale pith
                 p = pc + u * x_ + w * y_ + out * rnd(0.03, 0.08) * R
                 ax = (out * 1.0 + u * rnd(-0.5, 0.5) + w * rnd(-0.5, 0.5))
-                newv += aril(bm, p, R * rnd(0.075, 0.095), ax)
-                if random.random() < 0.25: newv += aril(bm, p + out * 0.1 * R + u * rnd(-0.05, 0.05), R * rnd(0.07, 0.09), ax)
-        ar_faces = {f for v in newv for f in v.link_faces}
-        for f in ar_faces: f.material_index = 2
+                aril(bma, p, R * rnd(0.075, 0.095), ax)
+                if random.random() < 0.25: aril(bma, p + out * 0.1 * R + u * rnd(-0.05, 0.05), R * rnd(0.07, 0.09), ax)
         o = obj("04_" + which, bm, [M["rind"], M["pith"], M["aril"]], "04_fruit")
+        oa = obj("04_" + which + "_arils", bma, [M["aril"]], "04_fruit"); oa.parent = o
         parts.append((o, out))
     bowl, cap = parts[0][0], parts[1][0]
     # bowl: sits in the little crater, cut face up toward the camera
@@ -416,7 +431,7 @@ def build_cracked():
     for k in range(14):
         a = rnd(-1.2, 1.2); d = rnd(0.9, 2.0); v2 = spill_dir * d; v2.rotate(Matrix.Rotation(a, 2))
         x, y = IMP.x + v2.x, IMP.y + v2.y; rr_ = rnd(0.05, 0.13)
-        bm_sphere(bmj, (x, y, gz(x, y) + 0.005), rr_, 0, sub=2, sc_=(1, rnd(0.6, 1.0), 0.12))
+        fsphere(bmj, (x, y, gz(x, y) + 0.005), rr_, 2, (1, rnd(0.6, 1.0), 0.12))
     for k in range(60):
         a = rnd(0, 6.283); d = rnd(1.1, 1.9); x = IMP.x + math.cos(a) * d; y = IMP.y + math.sin(a) * d
         rr_ = rnd(0.03, 0.08); rock_blob(bmc, (x, y, gz(x, y) + rr_ * 0.3), rr_, 0.6, seed=k * 0.7)
@@ -454,9 +469,9 @@ def build_tree():
             for v in vs:
                 d = v.co.normalized(); kk = 1 + 0.12 * noise.noise(d * 2.0 + c) ; v.co = c + Vector((d.x * r * kk, d.y * r * kk, d.z * r * kk * 0.82))
             blobs.append((c, r))
-    me = mesh_from_bm("05_canopy", bmb, [M["leaf"]]); add_attr(me, "col", [srgb("2a5a1a")] * len(me.vertices), 'FLOAT_COLOR'); new_obj("05_canopy", me, C["05_tree"])
+    M["canopy"] = flat("canopy", "1d3f14", 0.95); new_obj("05_canopy", mesh_from_bm("05_canopy", bmb, [M["canopy"]]), C["05_tree"])
     bml = bmesh.new(); cols = []
-    for k in range(int(E("NLEAF", "2200"))):
+    for k in range(int(E("NLEAF", "4200"))):
         c, r = random.choice(blobs); d = Vector((rnd(-1, 1), rnd(-1, 1), rnd(-0.7, 1))).normalized()
         p = c + Vector((d.x * r, d.y * r, d.z * r * 0.82)) * rnd(0.97, 1.08)
         X = (d + Vector((rnd(-0.6, 0.6), rnd(-0.6, 0.6), rnd(-0.3, 0.5)))).normalized(); Y = X.cross(d).normalized()
@@ -467,7 +482,7 @@ def build_tree():
     # hanging glowing pomegranates
     random.seed(5); bmf = bmesh.new(); bms = bmesh.new(); fruits = []
     cand = sorted(blobs, key=lambda b: -(Vector((b[0].x, b[0].y)) - TRK).length)
-    for k in range(int(E("NFRUIT", "9"))):
+    for k in range(int(E("NFRUIT", "12"))):
         c, r = cand[k % len(cand)]
         a = math.atan2(c.y - TRK.y, c.x - TRK.x) + rnd(-0.9, 0.9) + (0.6 if k >= len(cand) else 0)
         dz = rnd(-0.75, -0.25); d = Vector((math.cos(a), math.sin(a), dz)).normalized()
@@ -489,7 +504,7 @@ def build_tree():
     random.seed(3); bmy = bmesh.new()
     for k in range(int(E("NFLY", "22"))):
         a = rnd(0, 6.283); d = rnd(2.2, 3.6); p = Vector((TRK.x + math.cos(a) * d, TRK.y + math.sin(a) * d * 0.8, gz(0, 0) + rnd(0.6, 5.5)))
-        bm_sphere(bmy, p, rnd(0.03, 0.05), 0, sub=1)
+        fsphere(bmy, p, rnd(0.03, 0.05), 1)
     o = obj("06_fireflies", bmy, [M["fly"]], "06_fx"); o["light"] = 1.0
     return fruits
 
@@ -535,11 +550,11 @@ elif MODE == "night":
     area("L_moon", (0, 0, g0 + 3), E("NMAZ", "160"), 40, 20, E("NMOON", "5000"), (0.55, 0.68, 1.0), size=10)
     area("L_bluefill", (0, 0, g0 + 2), -25, 25, 20, E("NFILL", "1200"), (0.5, 0.62, 1.0), size=14)
     spot("L_dusk", (0, 0, g0 + 1), E("NDAZ", "-60"), 12, 28, E("NDUSK", "14000"), (1.0, 0.5, 0.25), size=40, blend=0.9, radius=3)
-    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), g0 + E("NCTZ", "2.9")))
-    orbit(tgt, E("NCAZ", "18"), E("NCEL", "16"), E("NCD", "24"), E("NLENS", "50"))
+    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), g0 + E("NCTZ", "3.3")))
+    orbit(tgt, E("NCAZ", "18"), E("NCEL", "16"), E("NCD", "22.5"), E("NLENS", "50"))
     cam_d.shift_y = E("NSHY", "0.0")
     bpy.context.view_layer.update()
-    cam_d.dof.focus_distance = (Vector((TRK.x, TRK.y - 1.0, g0 + 2.0)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.6")
+    cam_d.dof.focus_distance = (Vector((TRK.x, TRK.y - 1.0, g0 + 2.0)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.3")
     sc.view_settings.exposure = E("NEXPO", "0.3")
 print("CAM", tuple(round(c, 2) for c in cam.location), cam_d.lens)
 
