@@ -192,6 +192,12 @@ def fsphere(bm, c, r, sub=2, sc_=(1, 1, 1), rotq=None, warp=None):
 M["soil"] = mat_noise("soil", ["241509", "3a2414", "4f321c", "2e1c0f"], scale=6.0, rough=0.95, bump=0.7)
 M["soil_dark"] = mat_noise("soil_dark", ["1c1008", "2e1c10"], scale=8.0, rough=0.9, bump=0.5)
 M["table"] = pbr("table_wood", "fine_grained_wood", uvscale=1.0, tint="e0a068", rough_mul=0.8)
+_tn = M["table"].node_tree; _tb = _tn.nodes["Principled BSDF"]; _src = _tb.inputs["Base Color"].links[0].from_socket
+_tc = _tn.nodes.new("ShaderNodeTexCoord"); _vl = _tn.nodes.new("ShaderNodeVectorMath"); _vl.operation = 'LENGTH'; _tn.links.new(_tc.outputs["Object"], _vl.inputs[0])
+_mr = _tn.nodes.new("ShaderNodeMapRange"); _mr.inputs["From Min"].default_value = E("TFADE0", "6"); _mr.inputs["From Max"].default_value = E("TFADE1", "16"); _mr.inputs["To Min"].default_value = 1.0; _mr.inputs["To Max"].default_value = E("TFADEK", "0.08")
+_tn.links.new(_vl.outputs["Value"], _mr.inputs["Value"])
+_mx = _tn.nodes.new("ShaderNodeMix"); _mx.data_type = 'RGBA'; _mx.blend_type = 'MULTIPLY'; _mx.inputs[0].default_value = 1.0
+_tn.links.new(_src, _mx.inputs[6]); _tn.links.new(_mr.outputs[0], _mx.inputs[7]); _tn.links.new(_mx.outputs[2], _tb.inputs["Base Color"])   # table fades to dark away from the diorama
 M["base"] = flat("base_slab", "17120f", 0.45, coat=0.3)
 M["leaf_dry"] = mat_noise("dry_leaf", ["6a3a1a", "9a5e2a", "b8803e"], scale=3, rough=0.7)
 M["bark"] = mat_noise("bark", ["3e2616", "5c3a22", "70482a", "4a2e1a"], scale=5.0, rough=0.85, bump=0.8, detail=10)
@@ -335,7 +341,7 @@ def ground_leaves(n, seed):
         x = rnd(-S + 0.4, S - 0.4); y = rnd(-S + 0.4, S - 0.4)
         if in_patch(x, y, -0.2) and random.random() < 0.6: continue
         k += 1; a = rnd(0, 6.283); X = Vector((math.cos(a), math.sin(a), 0.03)); Y = Vector((-math.sin(a), math.cos(a), 0))
-        nv0 = len(bm.verts); leaf_shape(bm, Vector((x, y, gz(x, y) + 0.06)), X, Y, rnd(0.45, 0.7), rnd(0.07, 0.1), curl=0.05)
+        nv0 = len(bm.verts); leaf_shape(bm, Vector((x, y, gz(x, y) + 0.06)), X, Y, rnd(0.4, 0.6), rnd(0.12, 0.16), curl=0.04)
         c = random.choice([srgb("b8742e"), srgb("9a5a22"), srgb("c9963e"), srgb("6e8a2a")]); cols.extend([c] * (len(bm.verts) - nv0))
     me = mesh_from_bm("03_leaves", bm, [M["leaf"]]); add_attr(me, "col", cols, 'FLOAT_COLOR'); o = new_obj("03_leaves", me, C["03_ground"])
     o.modifiers.new("s", 'SOLIDIFY').thickness = 0.012; return o
@@ -364,7 +370,7 @@ def fruit_bm(bm, R, crown=True, mi=0):
 def aril(bm, c, r, axis, cols=None):
     q = Vector((0, 0, 1)).rotation_difference(axis.normalized())
     def warp(p): return Vector((p.x + 0.25 * r * (p.z / (r * 1.25)) ** 2, p.y, p.z))
-    return fsphere(bm, c, r, 2, (0.82, 0.82, 1.25), rotq=q, warp=warp)
+    return fsphere(bm, c, r, 2, (0.92, 0.92, 1.12), rotq=q, warp=warp)
 
 def build_cracked():
     R = E("FR", "1.0")
@@ -389,7 +395,7 @@ def build_cracked():
         bmesh.ops.triangulate(bm, faces=cap_faces)
         # arils packed on the cut face (bulging out of it)
         out = n if which == "bowl" else -n
-        rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * 0.84
+        rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * E("ARCOV", "0.93")
         bma = bmesh.new(); random.seed(41 if which == "bowl" else 42)
         step = E("ARSTEP", "0.12") * R; ix = int(rr / step) + 1
         for i in range(-ix, ix + 1):
@@ -488,8 +494,8 @@ def build_tree():
         c, r = cand[k % len(cand)]
         a = math.atan2(c.y - TRK.y, c.x - TRK.x) + rnd(-1.2, 1.2)
         if k % 2 == 0: a = math.atan2(-1.0, rnd(-0.8, 0.8))      # favour the camera side
-        dz = rnd(-0.75, -0.2); d = Vector((math.cos(a), math.sin(a), dz)).normalized()
-        R = rnd(0.3, 0.4); p = c + Vector((d.x * r, d.y * r, d.z * r * 0.82)) * 1.02 + d * R * 0.6 + Vector((0, 0, -R * 0.4))
+        dz = rnd(-0.9, -0.45); d = Vector((math.cos(a), math.sin(a), dz)).normalized()
+        R = rnd(0.3, 0.4); p = c + Vector((d.x * r, d.y * r, d.z * r * 0.82)) * 1.02 + d * R * E("FOUT", "1.15") + Vector((0, 0, -R * 0.5))
         if any((p - q).length < 0.85 for q in fruits): continue
         fruits.append(p)
         b2 = bmesh.new(); fruit_bm(b2, R, crown=True)
@@ -556,22 +562,22 @@ if MODE == "hook":
     spot("L_key", (IMP.x, IMP.y, g0), E("HKAZ", "-35"), E("HKEL", "32"), 26, E("HKEY", "42000"), (1.0, 0.72, 0.45), size=E("HKSZ", "24"), blend=0.9, radius=2.5)
     area("L_rim", (IMP.x, IMP.y, g0 + 0.5), E("HRAZ", "150"), 25, 14, E("HRIM", "2500"), (1.0, 0.55, 0.3), size=5)
     area("L_fill", (IMP.x, IMP.y, g0), 20, 40, 16, E("HFILL", "500"), (0.6, 0.7, 1.0), size=10)
-    tgt = Vector((IMP.x + E("HCTX", "0.8"), IMP.y + E("HCTY", "-0.2"), g0 + E("HCTZ", "0.2")))
-    orbit(tgt, E("HCAZ", "10"), E("HCEL", "42"), E("HCD", "15.5"), E("HLENS", "50"))
+    tgt = Vector((IMP.x + E("HCTX", "0.8"), IMP.y + E("HCTY", "0.25"), g0 + E("HCTZ", "0.2")))
+    orbit(tgt, E("HCAZ", "10"), E("HCEL", "48"), E("HCD", "15.5"), E("HLENS", "50"))
     cam_d.shift_y = E("HSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((IMP.x + 0.5, IMP.y - 0.3, g0 + 0.5)) - cam.location).length; cam_d.dof.aperture_fstop = E("HFSTOP", "0.5")
     sc.view_settings.exposure = E("HEXPO", "0.0")
 elif MODE == "night":
     build_tree()
-    backdrop([(0.0, "a8482a"), (0.08, "5a2c4a"), (0.22, "1c1e4a"), (0.5, "070b1e")], E("NBACK", "1.0"))
+    backdrop([(0.0, "6a2e2a"), (0.1, "3a2240"), (0.3, "141a3a"), (0.6, "05070f")], E("NBACK", "0.5"))
     g0 = gz(TRK.x, TRK.y)
     bg.inputs[0].default_value = (*srgb("0d1630"), 1); bg.inputs[1].default_value = E("NWORLD", "0.4")
     area("L_moon", (0, 0, g0 + 3), E("NMAZ", "160"), 40, 20, E("NMOON", "9000"), (0.55, 0.68, 1.0), size=10)
     area("L_bluefill", (0, 0, g0 + 2), -25, 25, 20, E("NFILL", "1200"), (0.5, 0.62, 1.0), size=14)
     spot("L_dusk", (0, 0, g0 + 1), E("NDAZ", "-60"), 12, 28, E("NDUSK", "14000"), (1.0, 0.5, 0.25), size=40, blend=0.9, radius=3)
-    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), g0 + E("NCTZ", "3.3")))
-    orbit(tgt, E("NCAZ", "18"), E("NCEL", "16"), E("NCD", "20.5"), E("NLENS", "50"))
+    tgt = Vector((E("NCTX", "0.0"), E("NCTY", "0.0"), g0 + E("NCTZ", "3.1")))
+    orbit(tgt, E("NCAZ", "18"), E("NCEL", "16"), E("NCD", "22"), E("NLENS", "50"))
     cam_d.shift_y = E("NSHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (Vector((TRK.x, TRK.y - 1.0, g0 + 2.0)) - cam.location).length; cam_d.dof.aperture_fstop = E("NFSTOP", "0.3")
