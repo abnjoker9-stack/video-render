@@ -21,10 +21,6 @@ M = {}
 def rnd(a, b): return random.uniform(a, b)
 def basis(X, Y, Z): return Matrix((X, Y, Z)).transposed().to_4x4()
 def nodes(m): return m.node_tree.nodes, m.node_tree.links, m.node_tree.nodes["Principled BSDF"]
-C = {}
-for cn in ("00_set", "01_ground", "02_bg", "03_walls", "04_pool", "05_floor", "06_stairs", "07_furniture", "08_lights", "09_lid", "10_front", "11_night", "30_tools"):
-    c_ = bpy.data.collections.new(cn); sc.collection.children.link(c_); C[cn] = c_
-M = {}
 def _catmull(pts, n_per=6):
     """smooth Catmull-Rom resample of a polyline (keeps end points)"""
     P = [Vector(p) for p in pts]
@@ -370,14 +366,15 @@ def build_cracked():
         for v in cut_v:
             dv = v.co - pc; a = math.atan2(dv.dot(w), dv.dot(u))
             v.co += n * (0.07 * R * math.sin(a * 9.0) * (1 if which == "bowl" else 1) + 0.03 * R * math.sin(a * 23))
-        f_ = bmesh.ops.edgeloop_fill(bm, edges=cut_e)
-        cap_faces = f_["faces"]
+        try: cap_faces = bmesh.ops.edgeloop_fill(bm, edges=cut_e)["faces"]
+        except Exception as ex:
+            print("edgeloop_fill failed", ex); cap_faces = bmesh.ops.holes_fill(bm, edges=cut_e, sides=0)["faces"]
         for f in cap_faces: f.material_index = 1; f.smooth = False
         bmesh.ops.triangulate(bm, faces=cap_faces)
         # arils packed on the cut face (bulging out of it)
         out = n if which == "bowl" else -n
         rr = math.sqrt(max(0.01, R * R - pc.dot(n) ** 2)) * 0.84
-        nv0 = len(bm.verts); random.seed(41 if which == "bowl" else 42)
+        newv = []; random.seed(41 if which == "bowl" else 42)
         step = E("ARSTEP", "0.16") * R; ix = int(rr / step) + 1
         for i in range(-ix, ix + 1):
             for j in range(-ix, ix + 1):
@@ -386,9 +383,9 @@ def build_cracked():
                 if random.random() < E("ARGAP", "0.12"): continue        # little gaps show the pale pith
                 p = pc + u * x_ + w * y_ + out * rnd(0.03, 0.08) * R
                 ax = (out * 1.0 + u * rnd(-0.5, 0.5) + w * rnd(-0.5, 0.5))
-                aril(bm, p, R * rnd(0.075, 0.095), ax)
-                if random.random() < 0.25: aril(bm, p + out * 0.1 * R + u * rnd(-0.05, 0.05), R * rnd(0.07, 0.09), ax)
-        ar_faces = {f for v in bm.verts[nv0:] for f in v.link_faces}
+                newv += aril(bm, p, R * rnd(0.075, 0.095), ax)
+                if random.random() < 0.25: newv += aril(bm, p + out * 0.1 * R + u * rnd(-0.05, 0.05), R * rnd(0.07, 0.09), ax)
+        ar_faces = {f for v in newv for f in v.link_faces}
         for f in ar_faces: f.material_index = 2
         o = obj("04_" + which, bm, [M["rind"], M["pith"], M["aril"]], "04_fruit")
         parts.append((o, out))
