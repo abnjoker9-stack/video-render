@@ -519,7 +519,7 @@ def build_fruit():
     # cap final pose: tipped over to the right, red inside showing
     tgt = Vector((E("CTX", "0.7"), E("CTY", "-0.5"), E("CTZ", "-0.5"))).normalized()
     qf = (-n).rotation_difference(tgt); cap.rotation_mode = 'QUATERNION'; cap.rotation_quaternion = qf
-    cap.location = (IMP.x + E("CAPX", "1.45"), IMP.y + E("CAPY", "0.25"), 0); bpy.context.view_layer.update()
+    cap.location = (IMP.x + E("CAPX", "1.2"), IMP.y + E("CAPY", "0.75"), 0); bpy.context.view_layer.update()
     mw = cap.matrix_world; zs = [(mw @ v.co).z for v in cap.data.vertices]; c = mw.translation
     cap.location.z += gz(c.x, c.y) - min(zs) - 0.06; bpy.context.view_layer.update()
     M_capf = cap.matrix_world.copy()
@@ -550,7 +550,7 @@ SEED = Vector((TRK.x, FACE_Y + 0.03, BH - 0.45))
 SEED0 = Vector((TRK.x + 0.35, -S + 0.35, gz(TRK.x + 0.35, -S + 0.35) + 0.06))
 random.seed(5); SEEDS = []
 for side in (-1, 1):
-    bm = bmesh.new(); aril(bm, (0, 0, 0), 0.075, Vector((0.2, 0, 1)))
+    bm = bmesh.new(); aril(bm, (0, 0, 0), E("SEEDR", "0.105"), Vector((0.2, 0, 1)))
     geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
     r_ = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 0), plane_no=(1, 0, 0), clear_outer=(side < 0), clear_inner=(side > 0))
     ce = [e for e in r_["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
@@ -573,20 +573,20 @@ def add_root(start, ang, length, lvl, t0, dur, r0):
         p.x = clamp(p.x, -S + 0.25, S - 0.25); p.z = max(0.3, p.z); p.y = FACE_Y + 0.012 + 0.004 * lvl; pts.append(p.copy())
     P, cum = dense(pts); ROOTS.append(dict(path=P, cum=cum, t0=t0, dur=dur, r0=r0, lvl=lvl))
     if lvl < 2:
-        nk = 5 if lvl == 0 else 2
+        nk = int(E("NK0", "7")) if lvl == 0 else 3
         for i in range(nk):
             fr = (0.18 + 0.75 * (i + rnd(0, 0.5)) / nk); idx = min(len(P) - 2, int(fr * (len(P) - 1)))
             side = 1 if (i % 2 == 0) else -1
-            ca = -math.pi / 2 + side * rnd(0.9, 1.3); cl = length * (rnd(0.45, 0.7) if lvl == 0 else rnd(0.35, 0.55))
+            ca = -math.pi / 2 + side * rnd(0.9, 1.3); cl = length * (rnd(0.6, 0.95) if lvl == 0 else rnd(0.4, 0.6))
             ct0 = t0 + dur * fr + rnd(3, 10); cdur = dur * (0.75 if lvl == 0 else 0.6)
-            if ct0 < E("RLAST", "250"): add_root(P[idx], ca, cl, lvl + 1, ct0, cdur, r0 * 0.62)
+            if ct0 < E("RLAST", "262"): add_root(P[idx], ca, cl, lvl + 1, ct0, cdur, r0 * 0.62)
 RT0 = 92
-add_root(SEED + Vector((0, 0, -0.05)), -math.pi / 2 + 0.1, E("RLEN", "1.75"), 0, RT0, E("RDUR", "85"), E("R0", "0.042"))
+add_root(SEED + Vector((0, 0, -0.05)), -math.pi / 2 + 0.1, E("RLEN", "1.75"), 0, RT0, E("RDUR", "85"), E("R0", "0.062"))
 OROOT = new_obj("09_roots", bpy.data.meshes.new("09_roots"), C["06_fx"])
 def set_mesh(o, bm, mats):
     old = o.data; o.data = mesh_from_bm(o.name, bm, mats); bpy.data.meshes.remove(old)
 def roots_at(f):
-    bm = bmesh.new(); thick = 1 + E("RTHK", "1.1") * ss(ph(f, (190, 280)))
+    bm = bmesh.new(); thick = 1 + E("RTHK", "1.3") * ss(ph(f, (190, 280)))
     for R_ in ROOTS:
         p = sst(clamp((f - R_["t0"]) / R_["dur"])) if f > R_["t0"] else 0.0
         p = 1 - (1 - clamp((f - R_["t0"]) / R_["dur"])) ** 1.6 if f > R_["t0"] else 0.0
@@ -780,15 +780,15 @@ SKT = M["skin_tree"].node_tree.nodes["Principled BSDF"]
 T_LAND = 4                 # frame of impact
 def cam_at(f):
     # key shots: (frame, target, az, el, dist)
-    gl = Vector((IMP.x + 0.2, IMP.y - 0.4, GTOP + 0.35))
-    K = [(0, gl, 6, 16, 12.5),
-         (30, gl + Vector((0, 0, -0.05)), 4, 14, 12.0),
+    gl = Vector((IMP.x + E("HTX", "0.45"), IMP.y - 0.4, GTOP + E("HTZ", "0.9")))
+    K = [(0, gl, 6, E("HEL", "21"), 12.5),
+         (30, gl + Vector((0, 0, -0.3)), 4, 17, 12.0),
          (62, Vector((TRK.x, FACE_Y, BH - 0.15)), 2, 7, 10.5),
-         (92, Vector((TRK.x, FACE_Y, BH - 0.45)), 0, 5, 11.5),
-         (150, Vector((TRK.x, FACE_Y, BH - 0.25)), 0, 6, 14.0),
+         (92, Vector((TRK.x, FACE_Y, BH - 0.55)), 0, 5, 10.0),
+         (150, Vector((TRK.x, FACE_Y, BH - 0.45)), 0, 6, 11.5),
          (196, Vector((TRK.x * 0.5, FACE_Y + 1, GTOP + 0.6)), 2, 8, 18.0),
-         (246, Vector((TRK.x * 0.4, -0.5, E("WCZ", "6.2"))), 3, 7, E("WCD", "30.0")),
-         (266, Vector((TRK.x * 0.4, -0.5, E("WCZ", "6.2"))), 3, 7, E("WCD", "30.0")),
+         (246, Vector((TRK.x * 0.4, -0.5, E("WCZ", "6.0"))), 3, 7, E("WCD", "27.0")),
+         (266, Vector((TRK.x * 0.4, -0.5, E("WCZ", "6.0"))), 3, 7, E("WCD", "27.0")),
          (284, Vector((LAND.x + 0.1, LAND.y - 0.4, GTOP + 0.4)), 6, 16, 12.5),
          (NF, Vector((LAND.x + 0.1, LAND.y - 0.4, GTOP + 0.4)), 6, 16, 12.5)]
     for (f0, t0, a0, e0, d0), (f1, t1, a1, e1, d1) in zip(K, K[1:]):
@@ -835,7 +835,8 @@ def state(f):
     for i, o in enumerate(SEEDS):
         sgn = -1 if i == 0 else 1
         o.location = pos + Vector((sgn * 0.022 * crk * sw, 0, 0.01 * crk)); o.rotation_euler = (0, sgn * 0.35 * crk, 0)
-        o.scale = (sw, sw * 0.8, sw); o.hide_render = f < T_LAND + 2
+        fade = 1 - ss(ph(f, (150, 188))); sw *= max(0.001, fade)
+        o.scale = (sw, sw * 0.8, sw); o.hide_render = f < T_LAND + 2 or fade < 0.03
     # ---- roots + sprout
     roots_at(f); sprout_at(f)
     OSPR.hide_render = f >= E("SPHIDE", "206")
