@@ -615,7 +615,7 @@ def beam_mesh():
     m = bpy.data.materials.new("beam"); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; N.remove(N["Principled BSDF"])
     lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
     inv = N.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; L.new(lw.outputs["Facing"], inv.inputs[1])
-    pw = N.new("ShaderNodeMath"); pw.operation = 'POWER'; L.new(inv.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = E("BEAMPOW", "2.2")
+    pw = N.new("ShaderNodeMath"); pw.operation = 'POWER'; L.new(inv.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = E("BEAMPOW", "3.0")
     tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sp.inputs[0])
     gz_ = N.new("ShaderNodeMapRange"); gz_.inputs["From Min"].default_value = 0.0; gz_.inputs["From Max"].default_value = WZ1; gz_.inputs["To Min"].default_value = 0.25; gz_.inputs["To Max"].default_value = 1.0
     L.new(sp.outputs["Z"], gz_.inputs["Value"])
@@ -623,7 +623,7 @@ def beam_mesh():
     nm = N.new("ShaderNodeMapRange"); nm.inputs["To Min"].default_value = 0.6; nm.inputs["To Max"].default_value = 1.3; L.new(nz.outputs["Fac"], nm.inputs["Value"])
     m1 = N.new("ShaderNodeMath"); m1.operation = 'MULTIPLY'; L.new(pw.outputs[0], m1.inputs[0]); L.new(gz_.outputs[0], m1.inputs[1])
     m2 = N.new("ShaderNodeMath"); m2.operation = 'MULTIPLY'; L.new(m1.outputs[0], m2.inputs[0]); L.new(nm.outputs[0], m2.inputs[1])
-    st = N.new("ShaderNodeValue"); st.name = "strength"; st.outputs[0].default_value = E("BEAM", "0.7")
+    st = N.new("ShaderNodeValue"); st.name = "strength"; st.outputs[0].default_value = E("BEAM", "0.42")
     m3 = N.new("ShaderNodeMath"); m3.operation = 'MULTIPLY'; L.new(m2.outputs[0], m3.inputs[0]); L.new(st.outputs[0], m3.inputs[1])
     em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (1.0, 0.8, 0.55, 1); L.new(m3.outputs[0], em.inputs["Strength"])
     tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(tr.outputs[0], ad.inputs[0]); L.new(em.outputs[0], ad.inputs[1])
@@ -668,11 +668,11 @@ for a, ln in ((0.3, 0.2), (-0.5, 0.17)):
     bm_obox(bm, p0 + d * 0.08, p0 + d * (0.08 + ln), 0.026, 0.012, 0)
     bm_obox(bm, p0 + d * (0.06 + ln), p0 + d * (0.06 + ln) + Vector((-d.y, d.x, 0)) * 0.04, 0.02, 0.012, 0)
 KEYS = mk("keys", bm, [M["keys"]])
-KEY_POS = Vector((E("KEYX", "0.8"), E("KEYY", "-1.85"), 0.0))
+KEY_POS = Vector((E("KEYX", "-1.8"), E("KEYY", "-0.78"), 0.0))
 
 # sofas: 5 options, cloud in the middle slot
 SOFA_KINDS = ["pink", "mint", "cloud", "chester", "yellow"]
-SOFA_SLOTS = [(-1.6, 0.4, 2.55), (-0.85, 1.25, 3.35), (0.2, -0.1, 2.25), (0.95, 1.05, 3.3), (1.75, 0.3, 2.45)]
+SOFA_SLOTS = [(-1.35, 0.4, 2.5), (-0.7, 1.25, 3.3), (0.2, -0.1, 2.25), (0.95, 1.05, 3.25), (1.5, 0.3, 2.4)]
 SOFAS = []
 random.seed(41)
 for kind, (u, w, z) in zip(SOFA_KINDS, SOFA_SLOTS):
@@ -790,20 +790,20 @@ L_RIMN = area("L_rim_n", (0, 0, 1.4), 100, 20, 12, 1.0, (0.5, 0.62, 1.0), size=4
 L_FILLN = area("L_fill_n", (0, 0, 1.0), 40, 25, 14, 1.0, (0.55, 0.65, 1.0), size=10)
 
 # ---------------------------------------------------------------- camera path (frame, target, az, el, dist)
-CAMK = [(0, (0.2, -0.6, 1.3), 52, 20, 13.0),
-        (40, (0.0, -0.1, 1.6), 49, 19, 12.4),
-        (60, (0.1, 0.25, 2.0), 47, 17, 13.4),
-        (140, (0.1, 0.25, 2.0), 43, 17, 13.0),
-        (196, (-0.7, 0.8, 1.2), 40, 20, 11.8),
-        (222, (-0.5, 0.6, 1.5), 42, 19, 12.6),
-        (310, (-0.6, 0.4, 1.3), 46, 22, 12.4),
-        (356, (-1.0, 0.3, 1.35), 42, 18, 11.6),
-        (400, (-1.3, 0.45, 1.1), 38, 16, 10.2),
-        (420, (-0.4, 0.5, 1.6), 43, 18, 12.4),
-        (500, (-0.4, 0.6, 1.6), 47, 18, 12.6),
-        (548, (-0.45, 0.75, 1.35), 41, 16, 12.2),
-        (570, (-0.45, 0.75, 1.35), 39, 16, 11.8),
-        (NF - 1, (0.2, -0.6, 1.3), 52, 20, 13.0)]
+CAMK = [(0, (-1.3, -0.6, 1.05), 50, 19, 11.5),
+        (44, (-0.8, -0.5, 1.3), 47, 18, 11.0),
+        (64, (0.0, 0.2, 1.95), 46, 17, 14.6),
+        (140, (0.05, 0.25, 1.95), 43, 17, 14.0),
+        (196, (-0.7, 0.8, 1.2), 40, 20, 12.2),
+        (222, (-0.4, 0.5, 1.5), 43, 19, 13.4),
+        (310, (-0.6, 0.4, 1.3), 46, 22, 12.8),
+        (356, (-0.9, 0.4, 1.4), 46, 18, 12.0),
+        (400, (-1.6, 0.6, 1.05), 50, 16, 10.4),
+        (420, (-0.4, 0.5, 1.6), 45, 18, 13.0),
+        (500, (-0.4, 0.6, 1.6), 47, 18, 13.0),
+        (548, (-0.45, 0.75, 1.35), 41, 16, 12.4),
+        (570, (-0.45, 0.75, 1.35), 39, 16, 12.0),
+        (NF - 1, (-1.3, -0.6, 1.05), 50, 19, 11.5)]
 LENS = E("LENS", "42")
 def cam_at(f):
     for (f0, t0, a0, e0, d0), (f1, t1, a1, e1, d1) in zip(CAMK, CAMK[1:]):
@@ -812,7 +812,7 @@ def cam_at(f):
     k = CAMK[-1]; return Vector(k[1]), k[2], k[3], k[4]
 
 # ---------------------------------------------------------------- chibi path
-CH_A = Vector((E("CHAX", "1.1"), E("CHAY", "-2.25"))); CH_B = Vector((E("CHBX", "-0.95"), E("CHBY", "-1.0"))); CH_C = Vector((-1.6, 0.12))
+CH_A = Vector((E("CHAX", "-2.15"), E("CHAY", "-0.5"))); CH_B = Vector((E("CHBX", "-0.95"), E("CHBY", "-1.0"))); CH_C = Vector((E("CHCX", "-1.45"), E("CHCY", "0.72")))
 def rug_inside(x, y): return ((x - RUG_FINAL.x) / RUG_RX) ** 2 + ((y - RUG_FINAL.y) / RUG_RY) ** 2 < 1.0
 def yaw_to(v): return math.atan2(v.x, -v.y)
 def ang_lerp(a, b, t):
@@ -919,7 +919,7 @@ def state(f):
             t = (f - a) / float(b - a)
             kz = h * (1 - (2 * t - 1) ** 2) if a > 0 else h * (1 - t * t)
     sp = clamp((19 - f) / 24.0)
-    KEYS.location = KEY_POS + Vector((0.25 * sp, -0.3 * sp, kz + 0.012))
+    KEYS.location = KEY_POS + Vector((-0.25 * sp, 0.2 * sp, kz + 0.012))
     KEYS.rotation_euler = Euler((1.2 * sp * math.sin(f * 0.9), 0.8 * sp, 0.6 + 2.5 * sp))
     chibi_state(f)
 
@@ -1030,7 +1030,7 @@ def state(f):
     M_LAMPCAP.inputs["Emission Strength"].default_value = E("LAMPE", "4.0") * (0.35 + 0.65 * n) if f >= T["LAMP_FALL"][1] else 1.2
     V_CARD.outputs[0].default_value = n; V_BACK.outputs[0].default_value = n
     MOON.scale = (max(n, 1e-3),) * 3; MOON.hide_render = n < 0.02
-    BEAM_ST.outputs[0].default_value = E("BEAM", "0.7") * d + E("BEAMN", "0.45") * n
+    BEAM_ST.outputs[0].default_value = E("BEAM", "0.42") * d + E("BEAMN", "0.3") * n
     BEAM_EM.inputs["Color"].default_value = (*[lerp(a, b, n) for a, b in zip((1.0, 0.8, 0.55), (0.55, 0.68, 1.0))], 1)
     M_MOTE.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = E("MOTE", "6") * (d + 0.5 * n)
     MOTES.location = Vector((0.04 * math.sin(f * 0.02), 0.03 * math.cos(f * 0.017), 0.05 * math.sin(f * 0.013)))
