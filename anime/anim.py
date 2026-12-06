@@ -36,7 +36,7 @@ PARTS = {
     "head": ("head", 7), "head_grin": ("head", 8),
     "farm_R": ("farm_R", 9), "uarm_R": ("uarm_R", 10),
     "farm_L": ("farm_L", 11), "uarm_L": ("uarm_L", 12),
-    "mic": ("mic", 13),
+    "mic": ("mic", 10.5),
 }
 FOOT = {"L": ("shin_L", (262, 1186)), "R": ("shin_R", (636, 1186))}
 FIST = ("farm_R", (676, 712))
