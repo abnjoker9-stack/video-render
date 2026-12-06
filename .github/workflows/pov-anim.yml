@@ -62,7 +62,9 @@ jobs:
           mkdir -p frames
           P=${{ matrix.part }}
           if [ -n "${{ github.event.inputs.only }}" ]; then FR="${{ github.event.inputs.only }}"; else FR=$(seq -s, $P 20 $(( ${{ github.event.inputs.nframes }} - 1 ))); fi
-          env ${{ github.event.inputs.envs }} FRAMES=$FR OUTDIR=$PWD/frames ./blender-4.3.2-linux-x64/blender -b -noaudio -P pov/pov_render.py 2>&1 | grep -E "Error|Traceback|FRAME|line |DONE|Exception|rror" | tail -n 80
+          env ${{ github.event.inputs.envs }} FRAMES=$FR OUTDIR=$PWD/raw ./blender-4.3.2-linux-x64/blender -b -noaudio -P pov/pov_render.py 2>&1 | grep -E "Error|Traceback|FRAME|line |DONE|Exception|rror" | tail -n 80
+          python3 -m pip install -q numpy scipy pillow
+          python3 pov/pov_post.py raw frames | tail -n 3
           ls frames | wc -l
           test "$(ls frames | wc -l)" -gt 0
       - uses: actions/upload-artifact@v4
