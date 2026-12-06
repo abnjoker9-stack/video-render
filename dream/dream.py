@@ -170,7 +170,7 @@ def camonly(o):
 M["wall"] = mat_noise("wall", ["eddcc6", "f3e6d2", "efdfca"], scale=3.0, rough=0.85)
 M["trim"] = flat("trim", "f8f3ea", 0.45)
 M["base"] = flat("platform", "f4ede2", 0.5)
-M["floor"] = pbr("floor_wood", "fine_grained_wood", uvscale=0.35, tint="f6cf9e", rough_mul=0.7, rnd_attr="rnd", var=0.12)
+M["floor"] = pbr("floor_wood", "fine_grained_wood", uvscale=0.35, tint="f8d6a8", rough_mul=0.7, rnd_attr="rnd", var=0.12, hsv=(0.5, E("FLSAT", "0.8"), E("FLVAL", "2.1")))
 M["table"] = pbr("table_wood", "fine_grained_wood", uvscale=0.12, tint="b8763f", rough_mul=0.7)
 _tn = M["table"].node_tree; _tb = _tn.nodes["Principled BSDF"]; _src = _tb.inputs["Base Color"].links[0].from_socket
 _tc = _tn.nodes.new("ShaderNodeTexCoord"); _vl = _tn.nodes.new("ShaderNodeVectorMath"); _vl.operation = 'LENGTH'; _tn.links.new(_tc.outputs["Object"], _vl.inputs[0])
@@ -259,7 +259,7 @@ def build_room():
 
 def window_card(cols, strength, moon=False):
     """what you see through the window: soft gradient card (camera only, does not light the scene)"""
-    bm = bmesh.new(); vs = [bm.verts.new(p) for p in ((-3, 4.3, -2), (6, 4.3, -2), (6, 4.3, 8), (-3, 4.3, 8))]; bm.faces.new(vs)
+    bm = bmesh.new(); vs = [bm.verts.new(p) for p in ((-1.6, 3.0, -0.4), (2.6, 3.0, -0.4), (2.6, 3.0, 4.1), (-1.6, 3.0, 4.1))]; bm.faces.new(vs)
     m = bpy.data.materials.new("window_card"); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sp.inputs[0])
     cr = N.new("ShaderNodeValToRGB"); e = cr.color_ramp.elements
@@ -271,7 +271,7 @@ def window_card(cols, strength, moon=False):
     L.new(cr.outputs[0], em.inputs["Color"]); L.new(em.outputs[0], N["Material Output"].inputs["Surface"])
     camonly(mk("window_card", bm, [m]))
     if moon:
-        bm = bmesh.new(); fsphere(bm, (0, 0, 0), 0.32, sub=3, sc_=(1, 0.05, 1)); camonly(mk("moon", bm, [emit_mat("moon", "fff4d8", E("MOONE", "8"))], loc=(1.55, 4.2, 2.95)))
+        bm = bmesh.new(); fsphere(bm, (0, 0, 0), 0.32, sub=3, sc_=(1, 0.05, 1)); camonly(mk("moon", bm, [emit_mat("moon", "fff4d8", E("MOONE", "8"))], loc=(E("MOONX", "0.55"), 2.97, E("MOONZ", "2.85"))))
 
 def backdrop(cols, strength, az=45.0):
     bm = bmesh.new(); vs = [bm.verts.new(p) for p in ((-70, 0, -12), (70, 0, -12), (70, 0, 60), (-70, 0, 60))]; bm.faces.new(vs)
@@ -339,16 +339,16 @@ def sofa_chester():
     legs(bm, [(sx * (W / 2 - 0.15), sy * 0.3) for sx in (-1, 1) for sy in (-1, 1)], 0.15, 0.04, 2)
     return bm, [M["leather"], M["leather_d"], M["wood_leg"]]
 def sofa_cloud():
-    els = []
-    for i in range(4):                                     # seat
-        x = -0.48 + i * 0.32
-        for y in (-0.18, 0.08): els.append(((x, y, 0.32), 0.33))
-    for i in range(5):                                     # puffy back
-        x = -0.56 + i * 0.28; els.append(((x, 0.33, 0.66 + 0.05 * math.cos(i * 1.7)), 0.33))
-    for sx in (-1, 1):                                     # arms
-        els.append(((sx * 0.72, -0.12, 0.5), 0.3)); els.append(((sx * 0.72, 0.18, 0.55), 0.3))
-    for i in range(5): els.append(((-0.5 + i * 0.25, -0.05, 0.14), 0.28))
-    return els
+    """overlapping soft puffs (reads as a cloud, with creases between puffs)"""
+    P = []
+    for i in range(5): P.append(((-0.5 + i * 0.25, -0.04, 0.2), 0.23))                 # bottom
+    for i in range(4): P.append(((-0.42 + i * 0.28, -0.2, 0.38), 0.24))                # seat front row
+    for i in range(4): P.append(((-0.42 + i * 0.28, 0.06, 0.4), 0.26))                 # seat back row
+    for i in range(5): P.append(((-0.58 + i * 0.29, 0.3, 0.66 + 0.06 * math.cos(i * 1.3)), 0.29))   # puffy back
+    for i in range(3): P.append(((-0.3 + i * 0.3, 0.36, 0.92), 0.22))                  # top puffs
+    for sx in (-1, 1):                                                                 # arms
+        P.append(((sx * 0.72, -0.2, 0.5), 0.23)); P.append(((sx * 0.74, 0.08, 0.58), 0.26)); P.append(((sx * 0.62, 0.3, 0.78), 0.22))
+    return P
 def sofa_yellow():
     bm = bmesh.new(); W = 1.45
     rbox(bm, (0, 0, 0.3), (W, 0.74, 0.14), 0.04, 0)                              # frame
@@ -362,7 +362,11 @@ def sofa_yellow():
     return bm, [M["yellow"], M["yellow_d"], M["wood_leg"]]
 def place_sofa(name, kind, loc, rot):
     if kind == "cloud":
-        o = mball(name, sofa_cloud(), [M["cloud"]], res=E("MBRES", "0.04")); o.location = Vector(loc); o.rotation_euler = Euler(rot); return o
+        bm = bmesh.new(); random.seed(17)
+        for c, r_ in sofa_cloud():
+            sd = Vector((rnd(0, 9), rnd(0, 9), rnd(0, 9)))
+            fsphere(bm, c, r_, 0, sub=4, warp=lambda q, sd=sd: q * (1 + 0.05 * noise.noise(q * 6 + sd)))
+        return mk(name, bm, [M["cloud"]], loc, rot)
     bm, mats = {"pink": sofa_pink, "mint": sofa_mint, "chester": sofa_chester, "yellow": sofa_yellow}[kind]()
     return mk(name, bm, mats, loc, rot)
 
@@ -545,29 +549,29 @@ FACE_CAM = math.radians(45)
 if MODE == "choice":
     window_card([(0.0, "fbe7c0"), (0.35, "f6dcae"), (0.6, "cfe0d8"), (1.0, "a9c8de")], E("CARD", "1.6"))
     backdrop([(0.0, "2a1810"), (0.15, "1a1016"), (0.45, "08090f")], E("BACK", "1.0"))
-    haze(E("HAZE", "0.035"))
+    haze(E("HAZE", "0.06"))
     bg.inputs[0].default_value = (*srgb("0b0d18"), 1); bg.inputs[1].default_value = E("WORLD", "0.25")
-    cx, cy = uw(E("CHU", "-1.75"), E("CHW", "0.85"))
-    chibi((cx, cy, 0.0), (0, 0, math.radians(E("CHROT", "60"))), scale=E("CHS", "0.82"), pose="stand", head_rot=(math.radians(-E("LOOKUP", "24")), 0, math.radians(E("HYAW", "8"))))
-    SOF = [("pink", -1.55, 0.6, 3.05, 8, -6), ("mint", -0.25, 1.4, 3.45, -6, 4), ("chester", 1.2, 0.9, 3.05, 5, 7), ("yellow", 2.05, 0.0, 1.85, -7, -5), ("cloud", 0.35, -0.15, 1.75, 3, 0)]
+    cx, cy = uw(E("CHU", "-1.45"), E("CHW", "-0.2"))
+    chibi((cx, cy, 0.0), (0, 0, math.radians(E("CHROT", "50"))), scale=E("CHS", "1.1"), pose="stand", head_rot=(math.radians(-E("LOOKUP", "24")), 0, math.radians(E("HYAW", "8"))))
+    SOF = [("pink", -1.5, 0.7, 3.55, 8, -6), ("mint", -0.1, 1.5, 4.25, -6, 4), ("chester", 1.35, 1.0, 3.6, 5, 7), ("yellow", 2.0, 0.2, 2.35, -7, -5), ("cloud", 0.45, -0.2, 2.05, 3, 0)]
     for kind, u, w, z, tx, ty in SOF:
         x, y = uw(u, w); o = place_sofa("sofa_" + kind, kind, (x, y, z), (math.radians(tx), math.radians(ty), FACE_CAM + math.radians(rnd(-12, 12))))
         if kind == "cloud": CLOUD = Vector((x, y, z))
     point("L_cloudglow", CLOUD + Vector((0, 0, -0.35)), E("CGLW", "60"), (1.0, 0.85, 0.6), radius=0.6)
     point("L_cloudglow2", CLOUD + Vector((0.3, -0.7, 0.6)), E("CGLW2", "25"), (1.0, 0.85, 0.6), radius=0.6)
-    if E("TWZ", "1") > 0: tweezers(CLOUD + Vector((-0.15, 0.15, 0.95)), (-0.15, 0.25, 1.0), gap=0.09, L=1.25)
-    sparkles((0.0, 0.4, 2.7), (2.6, 1.6, 1.5), int(E("NSPARK", "70")), 4)
+    if E("TWZ", "0") > 0: tweezers(CLOUD + Vector((-0.15, 0.15, 0.95)), (-0.15, 0.25, 1.0), gap=0.09, L=1.25)
+    sparkles((0.2, 0.4, 3.1), (2.6, 1.6, 1.7), int(E("NSPARK", "70")), 4)
     sparkles(CLOUD + Vector((0, 0, 0.3)), (1.0, 0.6, 0.6), 25, 8, stars=3)
     # light: warm beam through the window (back light), warm front key, cool fill, warm rim from the open side
-    spot_at("L_window", WIN_C + Vector((E("WSX", "0.6"), 6.5, 4.2)), (E("WTX", "0.2"), E("WTY", "-0.6"), 0.0), E("WIN", "9000"), (1.0, 0.76, 0.46), size=E("WSZ", "24"), blend=0.35, radius=0.25)
-    area("L_key", (0, 0, 1.5), E("KAZ", "-5"), E("KEL", "38"), 12, E("KEY", "1500"), (1.0, 0.82, 0.62), size=5)
+    spot_at("L_window", WIN_C + Vector((E("WSX", "0.6"), 6.5, 4.2)), (E("WTX", "0.2"), E("WTY", "-0.6"), 0.0), E("WIN", "18000"), (1.0, 0.76, 0.46), size=E("WSZ", "24"), blend=0.35, radius=0.25)
+    area("L_key", (0, 0, 1.5), E("KAZ", "-5"), E("KEL", "38"), 12, E("KEY", "900"), (1.0, 0.82, 0.62), size=5)
     area("L_rim", (0.5, 0, 1.8), E("RAZ", "105"), 22, 12, E("RIM", "1800"), (1.0, 0.62, 0.42), size=4)
-    area("L_fill", (0, 0, 1.5), 50, 12, 15, E("FILL", "350"), (0.6, 0.7, 1.0), size=10)
-    tgt = Vector((E("CTX", "0.0"), E("CTY", "0.0"), E("CTZ", "2.0")))
-    orbit(tgt, E("CAZ", "45"), E("CEL", "13"), E("CD", "17.5"), E("LENS", "35"))
+    area("L_fill", (0, 0, 1.5), 50, 12, 15, E("FILL", "200"), (0.6, 0.7, 1.0), size=10)
+    tgt = Vector((E("CTX", "0.0"), E("CTY", "0.0"), E("CTZ", "2.3")))
+    orbit(tgt, E("CAZ", "45"), E("CEL", "11"), E("CD", "17.5"), E("LENS", "40"))
     cam_d.shift_y = E("SHY", "0.0")
     bpy.context.view_layer.update()
-    cam_d.dof.focus_distance = (Vector((cx, cy, 1.0)) - cam.location).length * E("FOCK", "0.97"); cam_d.dof.aperture_fstop = E("FSTOP", "0.45")
+    cam_d.dof.focus_distance = (Vector((cx, cy, 1.0)) - cam.location).length * E("FOCK", "1.0"); cam_d.dof.aperture_fstop = E("FSTOP", "0.28")
     sc.view_settings.exposure = E("EXPO", "0.0")
 elif MODE == "night":
     window_card([(0.0, "0c1530"), (0.5, "142250"), (1.0, "0a1028")], E("CARD", "0.9"), moon=True)
@@ -579,23 +583,23 @@ elif MODE == "night":
     seat_top = 0.62
     # chibi curled on its side on the seat, head toward the left arm (toward the lamp)
     R = Euler((0, 0, srot)).to_matrix()
-    cpos = Vector((sx_, sy_, 0)) + R @ Vector((E("CSX", "0.42"), E("CSY", "-0.08"), seat_top + 0.2))
-    ch = chibi(cpos, (0, 0, 0), scale=E("CHS", "0.66"), pose="sleep", head_rot=(math.radians(12), 0, math.radians(-8)))
+    cpos = Vector((sx_, sy_, 0)) + R @ Vector((E("CSX", "0.42"), E("CSY", "-0.08"), seat_top + 0.24))
+    ch = chibi(cpos, (0, 0, 0), scale=E("CHS", "0.82"), pose="sleep", head_rot=(math.radians(12), 0, math.radians(-8)))
     ch.rotation_mode = 'QUATERNION'
     ch.rotation_quaternion = Euler((0, 0, srot)).to_quaternion() @ Quaternion((0, 1, 0), math.radians(-E("LIE", "84")))
     rug((-0.75, 0.35, 0.0), 1.45, 0.95)
     mushroom_lamp((-2.12, 0.82, 0.0), h=E("LAMPH", "0.9"))
-    plant((2.05, 1.95, 0.0))
+    plant((E("PLX", "0.3"), 2.1, 0.0))
     painting((-S + 0.03, 0.15, 2.25))
     sparkles((-1.6, 0.9, 1.3), (0.9, 0.9, 0.7), 18, 21, rmin=0.006, rmax=0.016, mat=emit_mat("firefly", "ffcf8a", 10), stars=0)
-    spot_at("L_moon", WIN_C + Vector((E("WSX", "0.4"), 6.5, 4.6)), (E("WTX", "-0.3"), E("WTY", "-0.5"), 0.0), E("MOON", "6500"), (0.52, 0.66, 1.0), size=E("WSZ", "25"), blend=0.35, radius=0.25)
+    spot_at("L_moon", WIN_C + Vector((E("WSX", "0.4"), 6.5, 4.6)), (E("WTX", "-0.3"), E("WTY", "-0.5"), 0.0), E("MOON", "11000"), (0.52, 0.66, 1.0), size=E("WSZ", "25"), blend=0.35, radius=0.25)
     area("L_rim", (0, 0, 1.4), E("RAZ", "100"), 20, 12, E("RIM", "700"), (0.5, 0.62, 1.0), size=4)
     area("L_fill", (0, 0, 1.0), 40, 25, 14, E("FILL", "180"), (0.55, 0.65, 1.0), size=10)
-    tgt = Vector((E("CTX", "-0.5"), E("CTY", "0.4"), E("CTZ", "1.25")))
-    orbit(tgt, E("CAZ", "40"), E("CEL", "17"), E("CD", "14.5"), E("LENS", "38"))
+    tgt = Vector((E("CTX", "-0.75"), E("CTY", "0.75"), E("CTZ", "1.2")))
+    orbit(tgt, E("CAZ", "40"), E("CEL", "15"), E("CD", "14.0"), E("LENS", "50"))
     cam_d.shift_y = E("SHY", "0.0")
     bpy.context.view_layer.update()
-    cam_d.dof.focus_distance = (cpos - cam.location).length; cam_d.dof.aperture_fstop = E("FSTOP", "0.4")
+    cam_d.dof.focus_distance = (cpos - cam.location).length; cam_d.dof.aperture_fstop = E("FSTOP", "0.3")
     sc.view_settings.exposure = E("EXPO", "0.0")
 print("CAM", tuple(round(c, 2) for c in cam.location), cam_d.lens)
 
