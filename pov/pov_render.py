@@ -105,7 +105,12 @@ def build_light_group():
     # camera fill (soft front light), stepped
     ndv = vm(nt, 'DOT_PRODUCT', Nn, Ii, out=1)
     tone = mth(nt, 'ADD', mth(nt, 'MULTIPLY', gt(nt, ndv, 0.15), 0.55), mth(nt, 'MULTIPLY', gt(nt, ndv, 0.55), 0.45))
-    add(vscale(nt, (0.12, 0.13, 0.18), mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', tone, gi.outputs['Fill']), mth(nt, 'MULTIPLY', aof, val(nt, 'I_fill', 1.0)))))
+    add(vscale(nt, (0.07, 0.075, 0.10), mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', tone, gi.outputs['Fill']), mth(nt, 'MULTIPLY', aof, val(nt, 'I_fill', 1.0)))))
+    # soft key from behind-left-above (room ambience), scaled by Fill so hands read with form
+    lk = Vector((-0.45, -0.55, 0.70)).normalized()
+    ndk = vm(nt, 'DOT_PRODUCT', Nn, tuple(lk), out=1)
+    ktone = mth(nt, 'ADD', mth(nt, 'MULTIPLY', gt(nt, ndk, -0.05), 0.5), mth(nt, 'MULTIPLY', gt(nt, ndk, 0.45), 0.5))
+    add(vscale(nt, (0.10, 0.095, 0.11), mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', ktone, gi.outputs['Fill']), mth(nt, 'MULTIPLY', aof, val(nt, 'I_key', 1.0)))))
     # moonlight through the window with mullion shadows and moving rain shadows
     l = Vector((0.12, 1.0, 0.62)).normalized()
     px, py, pz = sep(nt, Pp)
@@ -262,8 +267,8 @@ def noise_tint(c1, c2, scale=4.0):
     return f
 
 MAT = {}
-MAT['wall'] = toon('wall', base_fn=noise_tint(lin('#3c5560'), lin('#33495a'), 2.5), rim=0.0)
-MAT['ceil'] = toon('ceil', base=lin('#2c3a48'), rim=0.0)
+MAT['wall'] = toon('wall', base_fn=noise_tint(lin('#4a5a60'), lin('#3f4d55'), 2.5), rim=0.0)
+MAT['ceil'] = toon('ceil', base=lin('#3a4248'), rim=0.0)
 MAT['floor'] = toon('floor', base_fn=wood_fn(lin('#4a3426'), lin('#3c2a20'), 3.0, (1, 0.15, 1)), rim=0.0)
 MAT['wood'] = toon('wood', base_fn=wood_fn(lin('#7a5a3e'), lin('#664a33'), 4.0, (1, 0.2, 1)), rim=0.3)
 MAT['wood_d'] = toon('wood_d', base_fn=wood_fn(lin('#5a3f2c'), lin('#4c3424'), 4.0, (0.2, 1, 1)), rim=0.2)
@@ -474,7 +479,7 @@ for (cx, cyy, w, h) in rects:
     b = len(DV); DV += [(cx - w / 2, cyy - h / 2, 0.0088), (cx + w / 2, cyy - h / 2, 0.0088), (cx + w / 2, cyy + h / 2, 0.0088), (cx - w / 2, cyy + h / 2, 0.0088)]
     DF.append((b, b + 1, b + 2, b + 3))
 dig = mesh_obj('digits', DV, DF, MAT['digits']); dig.parent = phone
-phone.location = M.PHONE0; phone.rotation_euler = (math.radians(-35), 0, math.radians(110))
+phone.location = M.PHONE0; phone.rotation_euler = (math.radians(62), 0, math.radians(-90))
 
 # cup (levitates)
 cup = lathe('cup', [(0.0, 0.0), (0.036, 0.0), (0.04, 0.005), (0.043, 0.095), (0.039, 0.095), (0.036, 0.01), (0.0, 0.01)], MAT['cup'], 40)
@@ -553,7 +558,7 @@ def skin_material():
     oi = node(nt, 'ShaderNodeObjectInfo')
     rc = vm(nt, 'ADD', rest.outputs['Vector'], vscale(nt, (1, 1, 1), mth(nt, 'MULTIPLY', oi.outputs['Random'], 30.0)))
     # skin base + nail
-    skin = lin('#efc9b4'); nailc = lin('#f3c4c4')
+    skin = lin('#f7cdb3'); nailc = lin('#f3c4c4')
     nm = mth(nt, 'GREATER_THAN', nail.outputs['Fac'], 0.45)
     mx = node(nt, 'ShaderNodeMixRGB'); link(nt, nm, mx.inputs['Fac'])
     mx.inputs['Color1'].default_value = (*skin, 1); mx.inputs['Color2'].default_value = (*nailc, 1)
@@ -567,9 +572,9 @@ def skin_material():
     vo2 = node(nt, 'ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='DISTANCE_TO_EDGE'); vo2.inputs['Scale'].default_value = 2.1
     link(nt, dv, vo2.inputs['Vector'])
     d = vo.outputs['Distance']; d2 = vo2.outputs['Distance']
-    line = mth(nt, 'LESS_THAN', d, 0.022)
-    line2 = mth(nt, 'MULTIPLY', mth(nt, 'LESS_THAN', d2, 0.03), 0.6)
-    halo = mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', mth(nt, 'MINIMUM', d, d2), 9.0), clamp=True)
+    line = mth(nt, 'LESS_THAN', d, 0.013)
+    line2 = mth(nt, 'MULTIPLY', mth(nt, 'LESS_THAN', d2, 0.012), mth(nt, 'MULTIPLY', 0.5, mth(nt, 'SUBTRACT', VEIN, 0.9, clamp=True)))
+    halo = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', d, 14.0), clamp=True), 0.6)
     # grow front: veins appear from forearm to fingertips
     gm = mth(nt, 'LESS_THAN', grow.outputs['Fac'], mth(nt, 'ADD', GROW, mth(nt, 'MULTIPLY', nz.outputs['Fac'], 0.08)))
     # traveling pulse along the arm
@@ -578,7 +583,7 @@ def skin_material():
     vl = mth(nt, 'MULTIPLY', mth(nt, 'MAXIMUM', line, line2), msk)
     vh = mth(nt, 'MULTIPLY', halo, msk)
     emit = vm(nt, 'ADD', vscale(nt, (0.55, 2.4, 3.2), vl), vscale(nt, (0.04, 0.22, 0.32), vh))
-    emit = vm(nt, 'ADD', emit, vscale(nt, (0.02, 0.10, 0.14), GLOW))
+    emit = vm(nt, 'ADD', emit, vscale(nt, (0.012, 0.06, 0.085), GLOW))
     # base tinted toward cyan around veins (skin glows from inside)
     base = vm(nt, 'ADD', mx.outputs['Color'], vscale(nt, (0.05, 0.35, 0.45), mth(nt, 'MULTIPLY', vh, 0.5)))
     link(nt, base, g.inputs['Base']); link(nt, emit, g.inputs['Emit'])
@@ -696,7 +701,6 @@ def set_frame(f):
     FXOBJ.clear()
     e = M.fx(t)
     Cm = mat4(M.camera_matrix(t)); CAM.matrix_world = Cm
-    CAM_D.dof.focus_distance = e['focus']; CAM_D.dof.aperture_fstop = e['fstop']
     Bm = M.body_matrix(t)
     palms = {}
     for s, arm in (('R', ARM_R), ('L', ARM_L)):
@@ -715,17 +719,23 @@ def set_frame(f):
         place_cyl(up, Sw[:3] - dvec * 0.0, Ew[:3] + dvec * 0.01, 0.052)
         place_cyl(cuff, Ew[:3] - dvec * 0.03, Ew[:3] + dvec * 0.075, 0.047)
     E['glowR'].location = palms['R']; E['glowL'].location = palms['L']
+    cpos = Cm.translation
+    dh = min((palms['R'] - cpos).length, (palms['L'] - cpos).length)
+    cs0, _ = M.cup_state(t); dc = (Vector((cs0['x'], cs0['y'], cs0['z'] + 0.05)) - cpos).length
+    wf = M.ss(3.2, 4.4, t); wc = M.ss(9.8, 10.8, t) * (1 - M.ss(14.6, 15.8, t))
+    fdist = (1 - wf) * e['focus'] + wf * ((1 - wc) * dh + wc * (0.5 * dh + 0.5 * dc))
+    CAM_D.dof.focus_distance = fdist; CAM_D.dof.aperture_fstop = e['fstop']
     mid = (palms['R'] + palms['L']) / 2
     E['burst'].location = mid + (Cm.to_3x3() @ Vector((0, 0, -0.15)))
     # light values
     setL('T', t); set_all_value('T', t)
-    setL('I_glowR', 0.6 * e['glow']); setL('I_glowL', 0.6 * e['glow'])
+    gl_ = min(e['glow'], 2.0); setL('I_glowR', 0.6 * gl_); setL('I_glowL', 0.6 * gl_)
     setL('I_phone', 1.4 * e['phone']); setL('I_lamp', 1.2 * e['lamp'])
-    setL('I_burst', 4.0 * e['flash'] + 1.2 * e['glow'] * (t > M.TB))
-    setL('I_flash', 0.25 * e['flash'])
+    setL('I_burst', 2.5 * e['flash'] + 0.5 * min(e['glow'], 2.0) * (t > M.TB))
+    setL('I_flash', 0.10 * e['flash'])
     setL('I_moon', 1.0 + 3.0 * e['outside_lightning']); setL('I_moon2', 1.0 + 2.0 * e['outside_lightning'])
     setL('I_rim', 0.12 + 0.35 * min(e['glow'], 2.0))
-    set_all_value('VEIN', e['vein']); set_all_value('GROW', e['grow']); set_all_value('GLOWSKIN', min(e['glow'], 3.0))
+    set_all_value('VEIN', e['vein']); set_all_value('GROW', e['grow']); set_all_value('GLOWSKIN', min(e['glow'], 1.3))
     set_all_value('CRACK', e['crack']); set_all_value('LFLASH', e['outside_lightning'])
     MAT['bulb'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.05 + 6.0 * e['lamp']
     MAT['screen'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.4 + 1.6 * e['phone']
@@ -750,10 +760,10 @@ def set_frame(f):
             pg.hide_render = flap < 12
     # orbs at palms
     camR = Cm.to_3x3()
-    orb_size = 0.02 + 0.03 * min(e['glow'], 2.5) + 0.25 * e['flash']
+    orb_size = 0.015 + 0.018 * min(e['glow'], 2.0) + 0.2 * e['flash']
     for s in 'RL':
         billboard(ORB[s], palms[s] + camR @ Vector((0, 0, 0.02)), orb_size, Cm)
-        MAT['orb'].node_tree.nodes['A'].outputs[0].default_value = min(0.25 + 0.3 * e['glow'], 1.0) if e['glow'] > 0.12 else 0.0
+        MAT['orb'].node_tree.nodes['A'].outputs[0].default_value = min(0.08 + 0.18 * e['glow'], 0.6) if e['glow'] > 0.12 else 0.0
         MAT['orb'].node_tree.nodes['S'].outputs[0].default_value = 1.0 + 1.5 * min(e['glow'], 3)
     # shockwave rings
     for k, rg in enumerate(RING):
@@ -783,7 +793,7 @@ def set_frame(f):
         tang = np.array([-np.sin(ang), np.cos(ang) * 0.6, 0.6]) * 0.008 * (1 + 2 * (t >= M.TB))
         if (1 - life) < 0.03: continue
         lines.append((np.array([pnt, pnt - tang]), np.array([1.0, 0.3]) * (1 - life)))
-    if lines: curve_obj('sparks', lines, MAT['spark'], 0.0011)
+    if lines: curve_obj('sparks', lines, MAT['spark'], 0.0005)
     # crackling arcs between fingertips
     fs = int(f // 2)
     rb = np.random.RandomState(fs * 7 + 1)
@@ -800,18 +810,18 @@ def set_frame(f):
     # burst lightning
     if e['bolts']:
         amt = e['bolt_amt']; bl_ = []
-        nb = int(3 + 9 * amt)
+        nb = int(3 + 5 * amt)
         targets = []
         for k in range(nb):
             th = rb.uniform(0, 2 * np.pi); el = rb.uniform(-0.6, 0.9)
             dvec = np.array([np.cos(th) * np.cos(el), 0.6 + abs(np.sin(th)) * 0.4, np.sin(el)])
             dvec = np.array(camR @ Vector((dvec[0], np.sin(el) * 0.8, -abs(dvec[1])))); dvec /= np.linalg.norm(dvec)
             src = np.array(palms['R'] if k % 2 == 0 else palms['L'])
-            bl_ += bolt(src, src + dvec * rb.uniform(0.8, 2.2), rb, 0.2, 6, 3, 2.2 * (0.4 + 0.6 * amt))
+            bl_ += bolt(src, src + dvec * rb.uniform(1.0, 2.4), rb, 0.16, 6, 2, 1.6 * (0.4 + 0.6 * amt))
         if t < M.TB + 0.5:
             for k in range(3):
                 a = np.array(palms['R']); b = np.array(palms['L']); bl_ += bolt(a, b, rb, 0.3, 5, 1, 1.2)
-        curve_obj('bolts', bl_, MAT['bolt'], 0.0022)
+        curve_obj('bolts', bl_, MAT['bolt'], 0.0016)
     # compositor
     ld.inputs[2].default_value = 0.004 + 0.05 * e['flash'] + 0.02 * min(e['shake'], 1)
     ld.inputs[1].default_value = -0.02 - 0.06 * e['flash']
