@@ -1,0 +1,102 @@
+name: pov-anim
+on:
+  workflow_dispatch:
+    inputs:
+      samp:
+        default: '24'
+      rx:
+        default: '1920'
+      ry:
+        default: '1080'
+      nframes:
+        default: '720'
+      fps:
+        default: '24'
+      out:
+        default: 'pov_hook_preview'
+      envs:
+        default: 'X=1'
+      only:
+        description: 'test: comma list of frames rendered by part 0 only, committed as PNGs to pov/out/test'
+        default: ''
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - name: Skip check
+        id: chk
+        run: |
+          if [ -n "${{ github.event.inputs.only }}" ] && [ "${{ matrix.part }}" != "0" ]; then echo "go=0" >> $GITHUB_OUTPUT; else echo "go=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.go == '1'
+        with:
+          sparse-checkout: pov
+      - name: Install Blender 4.3
+        if: steps.chk.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+          sleep $(( ${{ matrix.part }} * 2 ))
+          F=blender-4.3.2-linux-x64.tar.xz
+          for i in 1 2 3 4 5; do
+            for U in https://download.blender.org/release/Blender4.3/$F https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/$F https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.3/$F; do
+              wget -q -O $F "$U" && tar -tf $F > /dev/null 2>&1 && break 2
+              echo "failed $U"; sleep 5
+            done
+          done
+          tar -xf $F
+      - name: Render frames
+        if: steps.chk.outputs.go == '1'
+        env:
+          SAMP: ${{ github.event.inputs.samp }}
+          RX: ${{ github.event.inputs.rx }}
+          RY: ${{ github.event.inputs.ry }}
+        run: |
+          mkdir -p frames
+          P=${{ matrix.part }}
+          if [ -n "${{ github.event.inputs.only }}" ]; then FR="${{ github.event.inputs.only }}"; else FR=$(seq -s, $P 20 $(( ${{ github.event.inputs.nframes }} - 1 ))); fi
+          env ${{ github.event.inputs.envs }} FRAMES=$FR OUTDIR=$PWD/frames ./blender-4.3.2-linux-x64/blender -b -noaudio -P pov/pov_render.py 2>&1 | grep -E "Error|Traceback|FRAME|line |DONE|Exception|rror" | tail -n 80
+          ls frames | wc -l
+          test "$(ls frames | wc -l)" -gt 0
+      - uses: actions/upload-artifact@v4
+        if: steps.chk.outputs.go == '1'
+        with:
+          name: frames-${{ matrix.part }}
+          path: frames/
+  assemble:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pov
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: Build video or keep test frames
+        run: |
+          ls frames | wc -l
+          mkdir -p pov/out
+          if [ -n "${{ github.event.inputs.only }}" ]; then
+            rm -rf pov/out/test; mkdir -p pov/out/test
+            for f in frames/*.png; do cp "$f" pov/out/test/; done
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+            ffmpeg -y -framerate ${{ github.event.inputs.fps }} -start_number 0 -i frames/%04d.png -vf "format=yuv420p" -c:v libx264 -preset medium -crf 18 -movflags +faststart pov/out/${{ github.event.inputs.out }}.mp4
+          fi
+      - name: Commit
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add pov/out || true
+          git commit -m "pov ${{ github.event.inputs.out }} [skip ci]" || echo "nothing"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
