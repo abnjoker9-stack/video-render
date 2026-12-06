@@ -1,0 +1,197 @@
+{
+ "src_size": [
+  896,
+  1200
+ ],
+ "pivots": {
+  "root": [
+   450,
+   700
+  ],
+  "torso": [
+   450,
+   660
+  ],
+  "head": [
+   450,
+   248
+  ],
+  "uarm_L": [
+   292,
+   318
+  ],
+  "farm_L": [
+   238,
+   598
+  ],
+  "uarm_R": [
+   604,
+   318
+  ],
+  "farm_R": [
+   658,
+   598
+  ],
+  "thigh_L": [
+   378,
+   712
+  ],
+  "shin_L": [
+   330,
+   893
+  ],
+  "thigh_R": [
+   522,
+   712
+  ],
+  "shin_R": [
+   568,
+   893
+  ]
+ },
+ "parts": {
+  "shin_L": {
+   "file": "shin_L.png",
+   "off": [
+    190,
+    845
+   ],
+   "size": [
+    213,
+    349
+   ]
+  },
+  "shin_R": {
+   "file": "shin_R.png",
+   "off": [
+    493,
+    845
+   ],
+   "size": [
+    213,
+    349
+   ]
+  },
+  "thigh_L": {
+   "file": "thigh_L.png",
+   "off": [
+    264,
+    687
+   ],
+   "size": [
+    192,
+    273
+   ]
+  },
+  "thigh_R": {
+   "file": "thigh_R.png",
+   "off": [
+    445,
+    687
+   ],
+   "size": [
+    189,
+    273
+   ]
+  },
+  "pelvis": {
+   "file": "pelvis.png",
+   "off": [
+    296,
+    636
+   ],
+   "size": [
+    306,
+    127
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "off": [
+    288,
+    171
+   ],
+   "size": [
+    321,
+    523
+   ]
+  },
+  "head": {
+   "file": "head.png",
+   "off": [
+    371,
+    24
+   ],
+   "size": [
+    154,
+    242
+   ]
+  },
+  "head_grin": {
+   "file": "head_grin.png",
+   "off": [
+    371,
+    24
+   ],
+   "size": [
+    154,
+    242
+   ]
+  },
+  "farm_L": {
+   "file": "farm_L.png",
+   "off": [
+    183,
+    555
+   ],
+   "size": [
+    102,
+    216
+   ]
+  },
+  "uarm_L": {
+   "file": "uarm_L.png",
+   "off": [
+    199,
+    277
+   ],
+   "size": [
+    123,
+    362
+   ]
+  },
+  "farm_R": {
+   "file": "farm_R.png",
+   "off": [
+    612,
+    555
+   ],
+   "size": [
+    102,
+    216
+   ]
+  },
+  "uarm_R": {
+   "file": "uarm_R.png",
+   "off": [
+    575,
+    277
+   ],
+   "size": [
+    122,
+    362
+   ]
+  },
+  "mic": {
+   "file": "mic.png",
+   "off": [
+    0,
+    0
+   ],
+   "size": [
+    216,
+    657
+   ]
+  }
+ }
+}
