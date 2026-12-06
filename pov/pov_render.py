@@ -842,8 +842,8 @@ def set_frame(f):
     lid.height = max(0.0001, 1.3 * (1 - lid_c)); lid.width = 1.6 - 0.4 * lid_c
     fmix.inputs[0].default_value = min(0.9 * e['flash'], 0.95)
     fd.inputs[2].default_value = (e['fade'], e['fade'], e['fade'], 1)
-    ld.inputs['Dispersion'].default_value = 0.004 + 0.05 * e['flash'] + 0.02 * min(e['shake'], 1)
-    ld.inputs['Distort'].default_value = -0.02 - 0.06 * e['flash']
+    ld.inputs[2].default_value = 0.004 + 0.05 * e['flash'] + 0.02 * min(e['shake'], 1)
+    ld.inputs[1].default_value = -0.02 - 0.06 * e['flash']
 
 Tk_ = 0.016
 t0 = __import__('time').time()
