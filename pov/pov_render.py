@@ -558,23 +558,23 @@ def skin_material():
     oi = node(nt, 'ShaderNodeObjectInfo')
     rc = vm(nt, 'ADD', rest.outputs['Vector'], vscale(nt, (1, 1, 1), mth(nt, 'MULTIPLY', oi.outputs['Random'], 30.0)))
     # skin base + nail
-    skin = lin('#f7cdb3'); nailc = lin('#f3c4c4')
+    skin = lin('#ffcdae'); nailc = lin('#f3c4c4')
     nm = mth(nt, 'GREATER_THAN', nail.outputs['Fac'], 0.45)
     mx = node(nt, 'ShaderNodeMixRGB'); link(nt, nm, mx.inputs['Fac'])
     mx.inputs['Color1'].default_value = (*skin, 1); mx.inputs['Color2'].default_value = (*nailc, 1)
     # veins: stretched voronoi edges, distorted by noise
-    mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.33, 1.0); link(nt, rc, mp.inputs['Vector'])
+    mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.28, 1.0); link(nt, rc, mp.inputs['Vector'])
     nz = node(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.6; nz.inputs['Detail'].default_value = 4
     link(nt, rc, nz.inputs['Vector'])
     dv = vm(nt, 'ADD', mp.outputs['Vector'], vscale(nt, vm(nt, 'SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5)), 1.1))
-    vo = node(nt, 'ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 0.85
+    vo = node(nt, 'ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 0.5
     link(nt, dv, vo.inputs['Vector'])
     vo2 = node(nt, 'ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='DISTANCE_TO_EDGE'); vo2.inputs['Scale'].default_value = 2.1
     link(nt, dv, vo2.inputs['Vector'])
     d = vo.outputs['Distance']; d2 = vo2.outputs['Distance']
-    line = mth(nt, 'LESS_THAN', d, 0.013)
-    line2 = mth(nt, 'MULTIPLY', mth(nt, 'LESS_THAN', d2, 0.012), mth(nt, 'MULTIPLY', 0.5, mth(nt, 'SUBTRACT', VEIN, 0.9, clamp=True)))
-    halo = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', d, 14.0), clamp=True), 0.6)
+    line = mth(nt, 'LESS_THAN', d, 0.011)
+    line2 = mth(nt, 'MULTIPLY', mth(nt, 'LESS_THAN', d2, 0.012), mth(nt, 'MULTIPLY', 0.5, mth(nt, 'SUBTRACT', VEIN, 1.3, clamp=True)))
+    halo = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', d, 20.0), clamp=True), 0.35)
     # grow front: veins appear from forearm to fingertips
     gm = mth(nt, 'LESS_THAN', grow.outputs['Fac'], mth(nt, 'ADD', GROW, mth(nt, 'MULTIPLY', nz.outputs['Fac'], 0.08)))
     # traveling pulse along the arm
@@ -583,7 +583,7 @@ def skin_material():
     vl = mth(nt, 'MULTIPLY', mth(nt, 'MAXIMUM', line, line2), msk)
     vh = mth(nt, 'MULTIPLY', halo, msk)
     emit = vm(nt, 'ADD', vscale(nt, (0.55, 2.4, 3.2), vl), vscale(nt, (0.04, 0.22, 0.32), vh))
-    emit = vm(nt, 'ADD', emit, vscale(nt, (0.012, 0.06, 0.085), GLOW))
+    emit = vm(nt, 'ADD', emit, vscale(nt, (0.008, 0.04, 0.055), GLOW))
     # base tinted toward cyan around veins (skin glows from inside)
     base = vm(nt, 'ADD', mx.outputs['Color'], vscale(nt, (0.05, 0.35, 0.45), mth(nt, 'MULTIPLY', vh, 0.5)))
     link(nt, base, g.inputs['Base']); link(nt, emit, g.inputs['Emit'])
@@ -622,7 +622,7 @@ def glowcard_mat(name, col, ring=False):
     r = vm(nt, 'LENGTH', tc.outputs['Object'], out=1)
     if ring:
         band = mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', mth(nt, 'ABSOLUTE', mth(nt, 'SUBTRACT', r, 0.85)), 9.0), clamp=True)
-        inner = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'DIVIDE', r, 0.85), clamp=True), 0.25)
+        inner = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'DIVIDE', r, 0.85), clamp=True), 0.04)
         a = mth(nt, 'MULTIPLY', mth(nt, 'ADD', mth(nt, 'POWER', band, 2.0), inner), A, clamp=True)
     else:
         f = mth(nt, 'SUBTRACT', 1.0, r, clamp=True); a = mth(nt, 'MULTIPLY', mth(nt, 'POWER', f, 2.5), A, clamp=True)
@@ -729,13 +729,13 @@ def set_frame(f):
     E['burst'].location = mid + (Cm.to_3x3() @ Vector((0, 0, -0.15)))
     # light values
     setL('T', t); set_all_value('T', t)
-    gl_ = min(e['glow'], 2.0); setL('I_glowR', 0.6 * gl_); setL('I_glowL', 0.6 * gl_)
+    gl_ = min(e['glow'], 2.0); setL('I_glowR', 0.4 * gl_); setL('I_glowL', 0.4 * gl_)
     setL('I_phone', 1.4 * e['phone']); setL('I_lamp', 1.2 * e['lamp'])
     setL('I_burst', 2.5 * e['flash'] + 0.5 * min(e['glow'], 2.0) * (t > M.TB))
     setL('I_flash', 0.10 * e['flash'])
     setL('I_moon', 1.0 + 3.0 * e['outside_lightning']); setL('I_moon2', 1.0 + 2.0 * e['outside_lightning'])
     setL('I_rim', 0.12 + 0.35 * min(e['glow'], 2.0))
-    set_all_value('VEIN', e['vein']); set_all_value('GROW', e['grow']); set_all_value('GLOWSKIN', min(e['glow'], 1.3))
+    set_all_value('VEIN', e['vein']); set_all_value('GROW', e['grow']); set_all_value('GLOWSKIN', min(e['glow'], 1.0))
     set_all_value('CRACK', e['crack']); set_all_value('LFLASH', e['outside_lightning'])
     MAT['bulb'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.05 + 6.0 * e['lamp']
     MAT['screen'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.4 + 1.6 * e['phone']
@@ -772,7 +772,7 @@ def set_frame(f):
             rg.hide_render = True; continue
         rg.hide_render = False
         R = 0.05 + 2.8 * (1 - math.exp(-u * 4.5))
-        billboard(rg, E['burst'].location + camR @ Vector((0, 0, -0.05 - 0.4 * u)), R, Cm)
+        billboard(rg, E['burst'].location + camR @ Vector((0, 0, -0.1 - 0.5 * u)), R, Cm)
         MAT['ring'].node_tree.nodes['A'].outputs[0].default_value = max(0.0, 1.0 - u / 0.9)
         MAT['ring'].node_tree.nodes['S'].outputs[0].default_value = 3.0 * max(0.0, 1.0 - u / 0.9) + 0.5
     # sparks (short streaks around hands)
