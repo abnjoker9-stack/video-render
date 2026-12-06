@@ -1,0 +1,141 @@
+[
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "default",
+  "file": "tts/out/run-47672889872/default.wav",
+  "duration": 4.48,
+  "gen_seconds": 46.7,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 4.48,
+    "gen_s": 46.7
+   }
+  ]
+ },
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "mana",
+  "prompt": "hf:samples/01_mana_cinema.wav",
+  "file": "tts/out/run-47672889872/mana.wav",
+  "duration": 7.16,
+  "gen_seconds": 59.9,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 7.16,
+    "gen_s": 56.6
+   }
+  ]
+ },
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "tahami",
+  "prompt": "hf:samples/02_tahami_long_ezafe.wav",
+  "file": "tts/out/run-47672889872/tahami.wav",
+  "duration": 6.35,
+  "gen_seconds": 53.3,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 6.35,
+    "gen_s": 51.6
+   }
+  ]
+ },
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "medghalchi",
+  "prompt": "hf:samples/03_medghalchi_epic.wav",
+  "file": "tts/out/run-47672889872/medghalchi.wav",
+  "duration": 6.33,
+  "gen_seconds": 53.9,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 6.33,
+    "gen_s": 52.2
+   }
+  ]
+ },
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "yakideh",
+  "prompt": "hf:samples/04_yakideh_drama.wav",
+  "file": "tts/out/run-47672889872/yakideh.wav",
+  "duration": 5.88,
+  "gen_seconds": 48.5,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 5.88,
+    "gen_s": 47.0
+   }
+  ]
+ },
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "shokoofandeh",
+  "prompt": "hf:samples/05_shokoofandeh_expressive.wav",
+  "file": "tts/out/run-47672889872/shokoofandeh.wav",
+  "duration": 8.27,
+  "gen_seconds": 63.7,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 8.27,
+    "gen_s": 62.0
+   }
+  ]
+ },
+ {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "name": "conversational",
+  "prompt": "hf:samples/06_conversational_numbers.wav",
+  "file": "tts/out/run-47672889872/conversational.wav",
+  "duration": 4.87,
+  "gen_seconds": 44.5,
+  "chunks": [
+   {
+    "chunk": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+    "chars": 92,
+    "sec": 4.87,
+    "gen_s": 42.9
+   }
+  ]
+ }
+]
