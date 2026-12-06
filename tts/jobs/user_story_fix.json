@@ -1,0 +1,54 @@
+[
+ {
+  "name": "user_A_fix",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود.",
+    "exaggeration": 0.45,
+    "pause_after": 0.35
+   },
+   {
+    "text": "چهار سالم بود که نوشت.",
+    "exaggeration": 0.5,
+    "pause_after": 0.6
+   },
+   {
+    "text": "فردا مامانت رو بغل نکن.",
+    "exaggeration": 0.65
+   }
+  ]
+ },
+ {
+  "name": "user_A_fix_s2000",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود.",
+    "exaggeration": 0.45,
+    "pause_after": 0.35
+   },
+   {
+    "text": "چهار سالم بود که نوشت.",
+    "exaggeration": 0.5,
+    "pause_after": 0.6
+   },
+   {
+    "text": "فردا مامانت رو بغل نکن.",
+    "exaggeration": 0.65
+   }
+  ]
+ }
+]
