@@ -1,0 +1,37 @@
+{
+ "text": "اولین نامه وقتی به دنیا اومدم رسید. خالی بود. چهار سالم بود که نوشت: فردا مامانت رو بغل نکن.",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "temperature": 0.6,
+ "repetition_penalty": 1.6,
+ "seed": 1234,
+ "voices": [
+  {
+   "name": "default"
+  },
+  {
+   "name": "mana",
+   "prompt": "hf:samples/01_mana_cinema.wav"
+  },
+  {
+   "name": "tahami",
+   "prompt": "hf:samples/02_tahami_long_ezafe.wav"
+  },
+  {
+   "name": "medghalchi",
+   "prompt": "hf:samples/03_medghalchi_epic.wav"
+  },
+  {
+   "name": "yakideh",
+   "prompt": "hf:samples/04_yakideh_drama.wav"
+  },
+  {
+   "name": "shokoofandeh",
+   "prompt": "hf:samples/05_shokoofandeh_expressive.wav"
+  },
+  {
+   "name": "conversational",
+   "prompt": "hf:samples/06_conversational_numbers.wav"
+  }
+ ]
+}
