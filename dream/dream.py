@@ -497,7 +497,7 @@ def mushroom_lamp(c, h=0.85):
     mk("mushroom_lamp", bm, mats, loc=c)
     d = bpy.data.lights.new("L_lamp", 'POINT'); d.energy = E("LAMPW", "90"); d.color = (1.0, 0.55, 0.25); d.shadow_soft_size = 0.18
     o = new_obj("L_lamp", d); o.location = c + Vector((0.05, -0.2, h - 0.03))
-    d2 = bpy.data.lights.new("L_lamp_up", 'POINT'); d2.energy = E("LAMPW2", "25"); d2.color = (1.0, 0.6, 0.3); d2.shadow_soft_size = 0.4
+    d2 = bpy.data.lights.new("L_lamp_up", 'POINT'); d2.energy = E("LAMPW2", "12"); d2.color = (1.0, 0.6, 0.3); d2.shadow_soft_size = 0.4
     o2 = new_obj("L_lamp_up", d2); o2.location = c + Vector((0.0, -0.45, h + 0.1))
 def plant(c):
     bm = bmesh.new(); c = Vector(c)
@@ -549,7 +549,7 @@ FACE_CAM = math.radians(45)
 if MODE == "choice":
     window_card([(0.0, "fbe7c0"), (0.35, "f6dcae"), (0.6, "cfe0d8"), (1.0, "a9c8de")], E("CARD", "1.6"))
     backdrop([(0.0, "2a1810"), (0.15, "1a1016"), (0.45, "08090f")], E("BACK", "1.0"))
-    haze(E("HAZE", "0.06"))
+    haze(E("HAZE", "0.1"))
     bg.inputs[0].default_value = (*srgb("0b0d18"), 1); bg.inputs[1].default_value = E("WORLD", "0.25")
     cx, cy = uw(E("CHU", "-1.45"), E("CHW", "-0.2"))
     chibi((cx, cy, 0.0), (0, 0, math.radians(E("CHROT", "50"))), scale=E("CHS", "1.1"), pose="stand", head_rot=(math.radians(-E("LOOKUP", "24")), 0, math.radians(E("HYAW", "8"))))
@@ -563,7 +563,7 @@ if MODE == "choice":
     sparkles((0.2, 0.4, 3.1), (2.6, 1.6, 1.7), int(E("NSPARK", "70")), 4)
     sparkles(CLOUD + Vector((0, 0, 0.3)), (1.0, 0.6, 0.6), 25, 8, stars=3)
     # light: warm beam through the window (back light), warm front key, cool fill, warm rim from the open side
-    spot_at("L_window", WIN_C + Vector((E("WSX", "0.6"), 6.5, 4.2)), (E("WTX", "0.2"), E("WTY", "-0.6"), 0.0), E("WIN", "18000"), (1.0, 0.76, 0.46), size=E("WSZ", "24"), blend=0.35, radius=0.25)
+    spot_at("L_window", WIN_C + Vector((E("WSX", "0.6"), 6.5, 4.2)), (E("WTX", "0.2"), E("WTY", "-0.6"), 0.0), E("WIN", "24000"), (1.0, 0.76, 0.46), size=E("WSZ", "24"), blend=0.35, radius=0.25)
     area("L_key", (0, 0, 1.5), E("KAZ", "-5"), E("KEL", "38"), 12, E("KEY", "900"), (1.0, 0.82, 0.62), size=5)
     area("L_rim", (0.5, 0, 1.8), E("RAZ", "105"), 22, 12, E("RIM", "1800"), (1.0, 0.62, 0.42), size=4)
     area("L_fill", (0, 0, 1.5), 50, 12, 15, E("FILL", "200"), (0.6, 0.7, 1.0), size=10)
@@ -576,7 +576,7 @@ if MODE == "choice":
 elif MODE == "night":
     window_card([(0.0, "0c1530"), (0.5, "142250"), (1.0, "0a1028")], E("CARD", "0.9"), moon=True)
     backdrop([(0.0, "121a33"), (0.18, "0b0f22"), (0.45, "04050b")], E("BACK", "0.8"))
-    haze(E("HAZE", "0.03"), col="dfe8ff")
+    haze(E("HAZE", "0.05"), col="dfe8ff")
     bg.inputs[0].default_value = (*srgb("0a1024"), 1); bg.inputs[1].default_value = E("WORLD", "0.25")
     sx_, sy_ = -1.2, 1.72; srot = math.radians(E("SROT", "12"))
     place_sofa("sofa_cloud", "cloud", (sx_, sy_, 0.0), (0, 0, srot))
@@ -592,11 +592,11 @@ elif MODE == "night":
     plant((E("PLX", "0.3"), 2.1, 0.0))
     painting((-S + 0.03, 0.15, 2.25))
     sparkles((-1.6, 0.9, 1.3), (0.9, 0.9, 0.7), 18, 21, rmin=0.006, rmax=0.016, mat=emit_mat("firefly", "ffcf8a", 10), stars=0)
-    spot_at("L_moon", WIN_C + Vector((E("WSX", "0.4"), 6.5, 4.6)), (E("WTX", "-0.3"), E("WTY", "-0.5"), 0.0), E("MOON", "11000"), (0.52, 0.66, 1.0), size=E("WSZ", "25"), blend=0.35, radius=0.25)
+    spot_at("L_moon", WIN_C + Vector((E("WSX", "0.4"), 6.5, 4.6)), (E("WTX", "-0.3"), E("WTY", "-0.5"), 0.0), E("MOON", "20000"), (0.52, 0.66, 1.0), size=E("WSZ", "25"), blend=0.35, radius=0.25)
     area("L_rim", (0, 0, 1.4), E("RAZ", "100"), 20, 12, E("RIM", "700"), (0.5, 0.62, 1.0), size=4)
     area("L_fill", (0, 0, 1.0), 40, 25, 14, E("FILL", "180"), (0.55, 0.65, 1.0), size=10)
-    tgt = Vector((E("CTX", "-0.75"), E("CTY", "0.75"), E("CTZ", "1.2")))
-    orbit(tgt, E("CAZ", "40"), E("CEL", "15"), E("CD", "14.0"), E("LENS", "50"))
+    tgt = Vector((E("CTX", "-0.35"), E("CTY", "0.75"), E("CTZ", "1.35")))
+    orbit(tgt, E("CAZ", "40"), E("CEL", "15"), E("CD", "14.5"), E("LENS", "42"))
     cam_d.shift_y = E("SHY", "0.0")
     bpy.context.view_layer.update()
     cam_d.dof.focus_distance = (cpos - cam.location).length; cam_d.dof.aperture_fstop = E("FSTOP", "0.3")
