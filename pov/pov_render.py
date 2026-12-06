@@ -671,38 +671,13 @@ def bolt(a, b, rng, disp=0.22, levels=6, branch=0.0, r0=1.0):
             out += bolt(pts[i], tgt, rng, disp, max(levels - 2, 2), 0, rad[i] * 0.45)
     return out
 
-# ------------------------------------------------------------------ compositor
+# ------------------------------------------------------------------ compositor (lens only; bloom/lids/fade done in pov_post.py)
 sc.use_nodes = True
 ct = sc.node_tree; ct.nodes.clear()
 rl = ct.nodes.new('CompositorNodeRLayers')
-gl = ct.nodes.new('CompositorNodeGlare')
-try: gl.glare_type = 'BLOOM'
-except Exception: gl.glare_type = 'FOG_GLOW'
-gl.quality = 'HIGH'; gl.threshold = 0.85; gl.size = 8; gl.mix = 0.0
-try: gl.strength = 0.9
-except Exception: pass
-ct.links.new(rl.outputs['Image'], gl.inputs['Image'])
 ld = ct.nodes.new('CompositorNodeLensdist'); ld.use_fit = True
-ct.links.new(gl.outputs['Image'], ld.inputs['Image'])
-# vignette
-vg = ct.nodes.new('CompositorNodeEllipseMask'); vg.width = 1.15; vg.height = 1.05; vg.mask_type = 'ADD'; vg.inputs[1].default_value = 1.0
-vb = ct.nodes.new('CompositorNodeBlur'); vb.filter_type = 'FAST_GAUSS'; vb.use_relative = True; vb.factor_x = 25; vb.factor_y = 25
-ct.links.new(vg.outputs[0], vb.inputs['Image'])
-vmix = ct.nodes.new('CompositorNodeMixRGB'); vmix.blend_type = 'MULTIPLY'; vmix.inputs[0].default_value = 0.55
-ct.links.new(ld.outputs['Image'], vmix.inputs[1]); ct.links.new(vb.outputs[0], vmix.inputs[2])
-# eyelids
-lid = ct.nodes.new('CompositorNodeEllipseMask'); lid.width = 1.6; lid.height = 1.3; lid.mask_type = 'ADD'; lid.inputs[1].default_value = 1.0
-lb_ = ct.nodes.new('CompositorNodeBlur'); lb_.filter_type = 'FAST_GAUSS'; lb_.use_relative = True; lb_.factor_x = 4; lb_.factor_y = 9
-ct.links.new(lid.outputs[0], lb_.inputs['Image'])
-lmix = ct.nodes.new('CompositorNodeMixRGB'); lmix.blend_type = 'MULTIPLY'; lmix.inputs[0].default_value = 1.0
-ct.links.new(vmix.outputs[0], lmix.inputs[1]); ct.links.new(lb_.outputs[0], lmix.inputs[2])
-# flash add
-fmix = ct.nodes.new('CompositorNodeMixRGB'); fmix.blend_type = 'ADD'; fmix.inputs[0].default_value = 0.0; fmix.inputs[2].default_value = (0.75, 0.92, 1.0, 1)
-ct.links.new(lmix.outputs[0], fmix.inputs[1])
-# fade
-fd = ct.nodes.new('CompositorNodeMixRGB'); fd.blend_type = 'MULTIPLY'; fd.inputs[0].default_value = 1.0; fd.inputs[2].default_value = (1, 1, 1, 1)
-ct.links.new(fmix.outputs[0], fd.inputs[1])
-co = ct.nodes.new('CompositorNodeComposite'); ct.links.new(fd.outputs[0], co.inputs['Image'])
+ct.links.new(rl.outputs['Image'], ld.inputs['Image'])
+co = ct.nodes.new('CompositorNodeComposite'); ct.links.new(ld.outputs['Image'], co.inputs['Image'])
 
 # ------------------------------------------------------------------ per frame
 def mat4(a): return Matrix([list(r) for r in a])
@@ -838,10 +813,6 @@ def set_frame(f):
                 a = np.array(palms['R']); b = np.array(palms['L']); bl_ += bolt(a, b, rb, 0.3, 5, 1, 1.2)
         curve_obj('bolts', bl_, MAT['bolt'], 0.0022)
     # compositor
-    lid_c = e['lids']
-    lid.height = max(0.0001, 1.3 * (1 - lid_c)); lid.width = 1.6 - 0.4 * lid_c
-    fmix.inputs[0].default_value = min(0.9 * e['flash'], 0.95)
-    fd.inputs[2].default_value = (e['fade'], e['fade'], e['fade'], 1)
     ld.inputs[2].default_value = 0.004 + 0.05 * e['flash'] + 0.02 * min(e['shake'], 1)
     ld.inputs[1].default_value = -0.02 - 0.06 * e['flash']
 
