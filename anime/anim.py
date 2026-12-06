@@ -36,7 +36,7 @@ PARTS = {
     "head": ("head", 7), "head_grin": ("head", 8),
     "farm_R": ("farm_R", 9), "uarm_R": ("uarm_R", 10),
     "farm_L": ("farm_L", 11), "uarm_L": ("uarm_L", 12),
-    "mic": ("mic", 10.5),
+    "mic": ("mic", 13),
 }
 FOOT = {"L": ("shin_L", (262, 1186)), "R": ("shin_R", (636, 1186))}
 FIST = ("farm_R", (676, 712))
@@ -116,7 +116,7 @@ def pose(f):
     # ---- mic summon (pops into the left hand)
     m = lin(f, T_MIC0, T_MIC1)
     ex["mic_s"] = back(m) if m > 0 else 0.0
-    J["mic"]["a"] = 28
+    J["mic"]["a"] = -22
     if T_MIC0 - 4 <= f < T_CR0:
         r = ease(lin(f, T_MIC0 - 4, T_MIC0 + 4))
         J["uarm_L"]["a"] += 14 * r; J["farm_L"]["a"] += -38 * r
@@ -142,7 +142,7 @@ def pose(f):
         J["uarm_R"]["a"] = mix(22, -158, b); J["farm_R"]["a"] = mix(-35, -8, b)
         J["uarm_R"]["sy"] = mix(0.88, 1.0, clamp(b))
         J["uarm_L"]["a"] = mix(26, 72, b); J["farm_L"]["a"] = mix(-70, -32, b)
-        J["mic"]["a"] = mix(28, 55, clamp(b))
+        J["mic"]["a"] = mix(-22, -10, clamp(b))
         J["head"]["a"] = mix(5, -6, clamp(b)); J["head"]["dy"] = -4 * clamp(b)
         J["torso"]["a"] = mix(-4, 3, clamp(b))
         # settle breathing in the power pose
@@ -268,7 +268,9 @@ def effects(f, J, ex, M):
             bolt_tree(rnd, mict, tgt, 6 * pw, pw, bolts, 0.22, 2)
         # arc fist <-> mic over the head
         if big and f % 4 < 3:
-            bolt_tree(rnd, fist, mict, 4 * pw, 0.9 * pw, bolts, 0.18, 1)
+            ht = apply(M["head"], (450, 20)); top = (ht[0] + rnd.uniform(-40, 40), ht[1] - 110 * sc / 0.6)
+            bolt_tree(rnd, fist, top, 4 * pw, 0.9 * pw, bolts, 0.15, 1)
+            bolt_tree(rnd, top, mict, 4 * pw, 0.9 * pw, bolts, 0.15, 1)
         # body crackles
         for i in range(6 if big else 3):
             p = (hipc[0] + rnd.uniform(-170, 170) * sc / 0.6, hipc[1] + rnd.uniform(-360, 300) * sc / 0.6)
