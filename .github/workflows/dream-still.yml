@@ -1,0 +1,69 @@
+name: dream-still
+on:
+  workflow_dispatch:
+    inputs:
+      samp:
+        description: 'cycles samples'
+        default: '64'
+      rx:
+        default: '540'
+      ry:
+        default: '960'
+      tag:
+        description: 'name tag'
+        default: 'v1'
+      envs:
+        description: 'extra env, e.g. HLID=40 NEXPO=0.5'
+        default: 'X=1'
+permissions:
+  contents: write
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [choice, night]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender 4.3
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+          F=blender-4.3.2-linux-x64.tar.xz
+          for i in 1 2 3; do
+            for U in https://download.blender.org/release/Blender4.3/$F https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/$F; do
+              wget -q -O $F "$U" && tar -tf $F > /dev/null 2>&1 && break 2
+            done
+          done
+          tar -xf $F
+      - name: Render still
+        env:
+          SAMP: ${{ github.event.inputs.samp }}
+          RX: ${{ github.event.inputs.rx }}
+          RY: ${{ github.event.inputs.ry }}
+        run: |
+          mkdir -p out
+          env ${{ github.event.inputs.envs }} ./blender-4.3.2-linux-x64/blender -b -noaudio -P dream/dream.py -- ${{ matrix.mode }} "$PWD/out/${{ matrix.mode }}_${{ github.event.inputs.tag }}.png" 2>&1 | grep -v "^Fra:" | tail -n 80
+          test -f out/${{ matrix.mode }}_${{ github.event.inputs.tag }}.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: still-${{ matrix.mode }}
+          path: out/
+  commit:
+    needs: still
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: still-*
+          path: dream/out
+          merge-multiple: true
+      - name: Commit
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add dream/out || true
+          git commit -m "dream stills ${{ github.event.inputs.tag }} [skip ci]" || echo nothing
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
