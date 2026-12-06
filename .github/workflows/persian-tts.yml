@@ -26,6 +26,10 @@ on:
       name:
         required: false
         default: "output"
+      commit_out:
+        description: "Commit audio to repo (false = artifact only)"
+        required: false
+        default: "true"
 permissions:
   contents: write
 jobs:
@@ -67,6 +71,7 @@ jobs:
           name: persian-tts-${{ github.run_id }}
           path: tts/out/run-${{ github.run_id }}
       - name: Commit audio
+        if: ${{ inputs.commit_out != 'false' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
