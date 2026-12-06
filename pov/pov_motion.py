@@ -348,14 +348,13 @@ def fx(t):
     e = {}
     e['phone'] = (0.25 + 0.75 * ss(0.15, 0.5, t)) * (1 - 0.65 * ss(3.2, 4.5, t))
     e['phone_buzz'] = 1.0 if t < 2.9 else 0.0
-    vein = 0.0 + 0.35 * ss(3.6, 6.0, t) + 0.25 * ss(6, 9, t) + 0.15 * ss(11.2, 12, t) + 0.9 * ss(16, 21.8, t) + 1.2 * ss(22.3, 23.3, t)
-    vein += 2.5 * np.exp(-max(t - TB, 0) * 1.5) * (t >= TB)
-    vein = vein if t < TB else max(vein, 1.2)
+    vein = 0.0 + 0.45 * ss(3.6, 6.0, t) + 0.25 * ss(6, 9, t) + 0.1 * ss(11.2, 12, t) + 0.35 * ss(16, 21.8, t) + 0.6 * ss(22.3, 23.3, t)
+    if t >= TB: vein = 0.95 + 1.3 * np.exp(-(t - TB) * 1.5)
     pulse = 0.65 + 0.35 * np.sin(t * (3.0 + 4 * ss(16, 23, t)) * 2 * np.pi * 0.5)
     e['vein'] = vein * (0.75 + 0.25 * pulse)
     e['grow'] = ss(3.5, 8.5, t) * 0.75 + 0.25 * ss(16, 21, t)
-    e['glow'] = 0.15 * ss(3.6, 7, t) + 0.25 * ss(11.2, 12.2, t) + 0.8 * ss(16, 22, t) + 1.5 * ss(22.3, 23.3, t) + 6 * np.exp(-max(t - TB, 0) * 3.5) * (t >= TB)
-    if t >= TB: e['glow'] = max(e['glow'], 1.1)
+    e['glow'] = 0.15 * ss(3.6, 7, t) + 0.2 * ss(11.2, 12.2, t) + 0.5 * ss(16, 22, t) + 0.8 * ss(22.3, 23.3, t) + 2.0 * np.exp(-max(t - TB, 0) * 3.5) * (t >= TB)
+    if t >= TB: e['glow'] = max(e['glow'] - 0.9 * ss(TB, TB + 2, t), 0.75)
     e['time'] = t
     # lamp flicker (energy interference)
     fl = 0.0
@@ -363,7 +362,7 @@ def fx(t):
         r = np.random.RandomState(int(t * 12)); fl = (r.rand() > 0.45) * r.uniform(0.4, 1.0) * ss(16.3, 17, t)
     if TB <= t < TB + 0.25: fl = 1.5
     e['lamp'] = fl
-    e['spark_n'] = int(30 * ss(4, 8, t) + 60 * ss(11, 13, t) * (1 - ss(14, 16, t)) + 220 * ss(16, 22.5, t) + 400 * (t >= TB) * np.exp(-max(t - TB, 0) * 0.4))
+    e['spark_n'] = int(16 * ss(4, 8, t) + 30 * ss(11, 13, t) * (1 - ss(14, 16, t)) + 110 * ss(16, 22.5, t) + 220 * (t >= TB) * np.exp(-max(t - TB, 0) * 0.6))
     e['arcs'] = 0 if t < 6.5 else (1 if t < 16 else (2 + int(4 * ss(16, 22, t))))
     e['arc_on'] = (np.sin(t * 9.7) > 0.55 and t > 6.5) or t > 18.5
     e['shock'] = (t - TB) if t >= TB else -1.0
@@ -375,7 +374,7 @@ def fx(t):
     e['fade'] = 1 - ss(28.2, 29.9, t)
     e['fade'] *= ss(0.0, 0.25, t)
     e['focus'] = focus(t)
-    e['fstop'] = np.interp(t, [0, 1.5, 3, 30], [0.9, 1.2, 2.0, 2.2])
+    e['fstop'] = np.interp(t, [0, 1.5, 3, 4.5, 30], [1.4, 1.8, 3.0, 5.0, 5.0])
     e['outside_lightning'] = 1.0 if (abs(t - 18.3) < 0.06 or abs(t - 18.5) < 0.04 or abs(t - 20.9) < 0.05) else 0.0
     e['shake'] = shake(t)
     return e
