@@ -1,0 +1,88 @@
+name: anime-cut
+on:
+  workflow_dispatch:
+    inputs:
+      samp:
+        default: '16'
+      rx:
+        default: '1920'
+      ry:
+        default: '1080'
+      nframes:
+        default: '240'
+      out:
+        default: 'anime_cut_test'
+      only:
+        description: 'test: comma list of frames rendered by part 0 only (uploaded as PNG artifact)'
+        default: ''
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - name: Skip check
+        id: chk
+        run: |
+          if [ -n "${{ github.event.inputs.only }}" ] && [ "${{ matrix.part }}" != "0" ]; then echo "go=0" >> $GITHUB_OUTPUT; else echo "go=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.go == '1'
+      - name: Install Blender 4.3
+        if: steps.chk.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+          sleep $(( ${{ matrix.part }} * 2 ))
+          F=blender-4.3.2-linux-x64.tar.xz
+          for i in 1 2 3 4 5; do
+            for U in https://download.blender.org/release/Blender4.3/$F https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/$F https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.3/$F; do
+              wget -q -O $F "$U" && tar -tf $F > /dev/null 2>&1 && break 2
+              echo "failed $U"; sleep 5
+            done
+          done
+          tar -xf $F
+      - name: Render frames
+        if: steps.chk.outputs.go == '1'
+        env:
+          SAMP: ${{ github.event.inputs.samp }}
+          RX: ${{ github.event.inputs.rx }}
+          RY: ${{ github.event.inputs.ry }}
+          OUTDIR: frames
+        run: |
+          mkdir -p frames
+          P=${{ matrix.part }}
+          if [ -n "${{ github.event.inputs.only }}" ]; then FR="${{ github.event.inputs.only }}"; else FR=$(seq -s, $P 12 $(( ${{ github.event.inputs.nframes }} - 1 ))); fi
+          FRAMES=$FR ./blender-4.3.2-linux-x64/blender -b -noaudio -P anime/render_blender.py 2>&1 | grep -E "Error|Traceback|FRAME|line |DONE|Exception" | tail -n 80
+          ls frames | wc -l
+          test "$(ls frames | wc -l)" -gt 0
+      - uses: actions/upload-artifact@v4
+        if: steps.chk.outputs.go == '1'
+        with:
+          name: frames-${{ matrix.part }}
+          path: frames/
+          retention-days: 3
+  assemble:
+    needs: render
+    if: always() && github.event.inputs.only == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: Encode video
+        run: |
+          ls frames | wc -l
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -y -framerate 24 -start_number 0 -i frames/%04d.png -vf "format=yuv420p" -c:v libx264 -preset medium -crf 17 -movflags +faststart ${{ github.event.inputs.out }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: ${{ github.event.inputs.out }}.mp4
+          retention-days: 7
