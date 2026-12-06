@@ -97,9 +97,9 @@ def bolt_mat(name, color, strength, alpha):
     nt.links.new(sep.outputs[0], mula.inputs[0]); nt.links.new(mula.outputs[0], mx.inputs[0])
     nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
     return m
-M_GLOW = bolt_mat("M_glow", (1.0, 0.62, 0.08, 1), 3.0, 0.65)
-M_CORE = bolt_mat("M_core", (1.0, 0.97, 0.80, 1), 9.0, 1.0)
-M_SPARK = bolt_mat("M_spark", (1.0, 0.85, 0.35, 1), 6.0, 1.0)
+M_GLOW = bolt_mat("M_glow", (1.0, 0.55, 0.02, 1), 2.6, 0.7)
+M_CORE = bolt_mat("M_core", (1.0, 0.88, 0.40, 1), 3.2, 1.0)
+M_SPARK = bolt_mat("M_spark", (1.0, 0.80, 0.25, 1), 3.0, 1.0)
 BOLT_OB = {}
 for nm, mat, d in (("GLOW", M_GLOW, -3.0), ("CORE", M_CORE, -3.2), ("SPARK", M_SPARK, -3.4)):
     me = bpy.data.meshes.new(nm); me.materials.append(mat)
@@ -145,7 +145,7 @@ CAM.rotation_euler = (math.radians(90), 0, 0)
 # --- compositor glow (only HDR lightning exceeds the threshold)
 sc.use_nodes = True; ct = sc.node_tree; ct.nodes.clear()
 rl = ct.nodes.new("CompositorNodeRLayers"); gl = ct.nodes.new("CompositorNodeGlare")
-gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.3; gl.size = 9; gl.mix = 0.15
+gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.1; gl.size = 9; gl.mix = 0.25
 comp = ct.nodes.new("CompositorNodeComposite")
 ct.links.new(rl.outputs["Image"], gl.inputs["Image"]); ct.links.new(gl.outputs["Image"], comp.inputs["Image"])
 
