@@ -1,0 +1,96 @@
+"""Persian TTS on CPU with Chatterbox + ramin-mahmoodi/Chatterbox-Persian-Expressive (MIT).
+Uses the model's built-in default voice (no audio prompt / no cloning)."""
+import argparse, json, os, sys, time
+import numpy as np, torch, soundfile as sf
+from safetensors.torch import load_file
+from huggingface_hub import hf_hub_download
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from persian_tts_engine import patch_chatterbox_runtime, normalize_fa, chunk_persian_paragraphs
+
+SR = 24000
+torch.set_num_threads(os.cpu_count() or 4)
+
+
+def load_model():
+    patch_chatterbox_runtime()
+    from chatterbox import mtl_tts
+    t0 = time.time()
+    model = mtl_tts.ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+    ckpt = hf_hub_download("ramin-mahmoodi/Chatterbox-Persian-Expressive", "t3_fa_expressive.safetensors")
+    sd = load_file(ckpt, device="cpu")
+    sd = {k: v for k, v in sd.items() if not k.startswith("patched_model.")}
+    model.t3.load_state_dict(sd, strict=True)
+    model.t3.eval()
+    print(f"model loaded in {time.time()-t0:.1f}s", flush=True)
+    return model
+
+
+@torch.inference_mode()
+def synth(model, text, exaggeration=0.5, cfg_weight=0.5, temperature=0.6, repetition_penalty=1.6, seed=1234):
+    text = normalize_fa(text)
+    chunks = chunk_persian_paragraphs(text, max_chars=125, min_chars=40)
+    parts, info = [], []
+    fade = int(0.012 * SR)
+    for i, (ch, pend) in enumerate(chunks):
+        if seed is not None:
+            torch.manual_seed(seed + i)
+        t0 = time.time()
+        wav = model.generate(ch, language_id=None, exaggeration=exaggeration, cfg_weight=cfg_weight,
+                             temperature=temperature, repetition_penalty=repetition_penalty)
+        w = wav.squeeze().cpu().numpy().astype(np.float32)
+        nz = np.where(np.abs(w) > 0.008)[0]
+        if len(nz):
+            w = w[max(0, nz[0] - int(0.025 * SR)):min(len(w), nz[-1] + int(0.06 * SR))].copy()
+        if len(w) > 2 * fade:
+            w[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
+            w[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+        d = len(w) / SR
+        info.append({"chunk": ch, "chars": len(ch), "sec": round(d, 2), "gen_s": round(time.time() - t0, 1)})
+        print(f"  chunk {i+1}/{len(chunks)} {len(ch)}ch -> {d:.2f}s audio in {time.time()-t0:.1f}s", flush=True)
+        parts.append(w)
+        if i < len(chunks) - 1:
+            parts.append(np.zeros(int((0.45 if pend else 0.32) * SR), dtype=np.float32))
+    full = np.concatenate(parts) if parts else np.zeros(SR // 2, dtype=np.float32)
+    pk = float(np.max(np.abs(full)))
+    if pk > 0.01:
+        full = full * (0.9 / pk)
+    return full, info
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jobs", default="")
+    ap.add_argument("--text", default="")
+    ap.add_argument("--text_file", default="")
+    ap.add_argument("--exaggeration", type=float, default=0.5)
+    ap.add_argument("--temperature", type=float, default=0.6)
+    ap.add_argument("--cfg_weight", type=float, default=0.5)
+    ap.add_argument("--name", default="output")
+    ap.add_argument("--out", default="tts/out")
+    a = ap.parse_args()
+    if a.jobs:
+        jobs = json.load(open(a.jobs, encoding="utf-8"))
+    else:
+        text = open(a.text_file, encoding="utf-8").read() if a.text_file else a.text
+        jobs = [{"name": a.name, "text": text, "exaggeration": a.exaggeration,
+                 "temperature": a.temperature, "cfg_weight": a.cfg_weight}]
+    os.makedirs(a.out, exist_ok=True)
+    model = load_model()
+    report = []
+    for j in jobs:
+        t0 = time.time()
+        print(f"job {j['name']}", flush=True)
+        wav, info = synth(model, j["text"], j.get("exaggeration", 0.5), j.get("cfg_weight", 0.5),
+                          j.get("temperature", 0.6), j.get("repetition_penalty", 1.6), j.get("seed", 1234))
+        p = os.path.join(a.out, j["name"] + ".wav")
+        sf.write(p, wav, SR)
+        r = {k: v for k, v in j.items() if k != "text"}
+        r.update(file=p, duration=round(len(wav) / SR, 2), gen_seconds=round(time.time() - t0, 1), chunks=info)
+        report.append(r)
+        print(f"  -> {p} {r['duration']}s (took {r['gen_seconds']}s)", flush=True)
+    json.dump(report, open(os.path.join(a.out, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()
