@@ -667,8 +667,8 @@ for a, ln in ((0.3, 0.2), (-0.5, 0.17)):
     fsphere(bm, p0 + d * 0.045, 1.0, 0, sub=2, sc_=(0.04, 0.04, 0.012))
     bm_obox(bm, p0 + d * 0.08, p0 + d * (0.08 + ln), 0.026, 0.012, 0)
     bm_obox(bm, p0 + d * (0.06 + ln), p0 + d * (0.06 + ln) + Vector((-d.y, d.x, 0)) * 0.04, 0.02, 0.012, 0)
-KEYS = mk("keys", bm, [M["keys"]])
-KEY_POS = Vector((E("KEYX", "-1.8"), E("KEYY", "-0.78"), 0.0))
+KEYS = mk("keys", bm, [M["keys"]]); KEYS.scale = (E("KEYS", "1.6"),) * 3
+KEY_POS = Vector((E("KEYX", "-1.4"), E("KEYY", "-1.0"), 0.0))
 
 # sofas: 5 options, cloud in the middle slot
 SOFA_KINDS = ["pink", "mint", "cloud", "chester", "yellow"]
@@ -758,7 +758,7 @@ BURST_T = sparkles((0, 0, 0), (0.55, 0.45, 0.5), 14, 51, stars=3); BURST_T.hide_
 BURSTS = []
 def burst_at(f0, pos):
     o = BURST_T.copy(); sc.collection.objects.link(o); BURSTS.append((o, f0, Vector(pos))); return o
-FIELD = sparkles((0.2, 0.4, 2.7), (2.4, 1.5, 1.3), int(E("NSPARK", "50")), 4)
+FIELD = sparkles((0.2, 0.4, 2.7), (2.4, 1.5, 1.3), int(E("NSPARK", "34")), 4)
 FIELD_C = Vector((0.2, 0.4, 2.7))
 for o in [FIELD]:
     me = o.data
@@ -909,7 +909,7 @@ def fly(f, o, start, end, rng, rot0, rot1, s0, s1, arc=0.8, land=None, amp=0.28)
     o.scale = sq_scale(sq, s); o.hide_render = False
 
 # ---------------------------------------------------------------- per-frame state
-SOFA_FS = E("SOFAFS", "0.62"); RUG_FS = 0.42; LAMP_FS = 0.8; PLANT_FS = 0.85; PAINT_FS = 0.85
+SOFA_FS = E("SOFAFS", "0.78"); RUG_FS = 0.42; LAMP_FS = 0.8; PLANT_FS = 0.85; PAINT_FS = 0.85
 def state(f):
     # keys: in the air at frame 0, bounce, settle
     hops = [(-5, 5, 0.95), (5, 12, 0.24), (12, 16, 0.08), (16, 19, 0.025)]
@@ -919,7 +919,7 @@ def state(f):
             t = (f - a) / float(b - a)
             kz = h * (1 - (2 * t - 1) ** 2) if a > 0 else h * (1 - t * t)
     sp = clamp((19 - f) / 24.0)
-    KEYS.location = KEY_POS + Vector((-0.25 * sp, 0.2 * sp, kz + 0.012))
+    KEYS.location = KEY_POS + Vector((-0.35 * sp, 0.25 * sp, kz + 0.02))
     KEYS.rotation_euler = Euler((1.2 * sp * math.sin(f * 0.9), 0.8 * sp, 0.6 + 2.5 * sp))
     chibi_state(f)
 
@@ -950,7 +950,7 @@ def state(f):
             o.location = vlerp(p0, back + Vector((0, -0.05, 0.05)), e) + Vector((0, 0, 0.5 * math.sin(math.pi * u)))
             o.rotation_euler = Euler((lerp(math.radians(55), 0, e), 0, lerp(FACE_CAM, 0, e)))
             o.scale = Vector((lerp(RUG_FS, 1.0, e), lerp(RUG_FS, 0.03, e), lerp(RUG_FS, 1.0, e)))
-            ROLL.hide_render = e < 0.35; ROLL.location = o.location + Vector((0, 0, r0)); ROLL.rotation_euler = o.rotation_euler
+            ROLL.hide_render = e < 0.12; ROLL.location = o.location + Vector((0, 0, r0)); ROLL.rotation_euler = o.rotation_euler
             ROLL.scale = Vector((RUG_RX * 0.95 * max(0.3, e), r0 * e, r0 * e)); return
         u = sst(ph(f, T["RUG_UNROLL"])); u = max(u, 0.03)          # unrolls toward the camera
         o.rotation_euler = Euler((0, 0, 0)); o.scale = Vector((1, u, 1)); o.location = Vector((RUG_FINAL.x, RUG_FINAL.y + RUG_RY * (1 - u), 0))
@@ -1021,16 +1021,16 @@ def state(f):
 
     # --- day -> night
     n = sst(ph(f, T["NIGHT"])); d = 1 - n
-    L_WIN.data.energy = E("WIN", "36000") * d + E("MOON", "26000") * n
+    L_WIN.data.energy = E("WIN", "36000") * d + E("MOON", "15000") * n
     L_WIN.data.color = tuple(lerp(a, b, n) for a, b in zip((1.0, 0.76, 0.46), (0.52, 0.66, 1.0)))
     L_KEY.data.energy = E("KEY", "900") * d; L_RIM.data.energy = E("RIM", "1800") * d; L_FILL.data.energy = E("FILL", "200") * d
-    L_RIMN.data.energy = E("RIMN", "700") * n; L_FILLN.data.energy = E("FILLN", "180") * n
+    L_RIMN.data.energy = E("RIMN", "500") * n; L_FILLN.data.energy = E("FILLN", "140") * n
     lampon = 0.0 if f < T["LAMP_FALL"][1] else (0.25 + 0.75 * n)
     L_LAMP.data.energy = E("LAMPW", "90") * lampon; L_LAMPUP.data.energy = E("LAMPW2", "12") * lampon
     M_LAMPCAP.inputs["Emission Strength"].default_value = E("LAMPE", "4.0") * (0.35 + 0.65 * n) if f >= T["LAMP_FALL"][1] else 1.2
     V_CARD.outputs[0].default_value = n; V_BACK.outputs[0].default_value = n
     MOON.scale = (max(n, 1e-3),) * 3; MOON.hide_render = n < 0.02
-    BEAM_ST.outputs[0].default_value = E("BEAM", "0.42") * d + E("BEAMN", "0.3") * n
+    BEAM_ST.outputs[0].default_value = E("BEAM", "0.42") * d + E("BEAMN", "0.16") * n
     BEAM_EM.inputs["Color"].default_value = (*[lerp(a, b, n) for a, b in zip((1.0, 0.8, 0.55), (0.55, 0.68, 1.0))], 1)
     M_MOTE.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = E("MOTE", "6") * (d + 0.5 * n)
     MOTES.location = Vector((0.04 * math.sin(f * 0.02), 0.03 * math.cos(f * 0.017), 0.05 * math.sin(f * 0.013)))
