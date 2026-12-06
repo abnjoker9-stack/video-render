@@ -1,5 +1,5 @@
 """Persian TTS on CPU with Chatterbox + ramin-mahmoodi/Chatterbox-Persian-Expressive (MIT).
-Uses the model's built-in default voice (no audio prompt / no cloning)."""
+Default voice, or an audio prompt per job. Jobs may give "segments" (per-segment exaggeration + pause_after)."""
 import argparse, json, os, sys, time
 import numpy as np, torch, soundfile as sf
 from safetensors.torch import load_file
@@ -29,6 +29,7 @@ def load_model():
 
 
 def prep_prompt(spec, max_sec=8.0):
+    max_sec = float(os.environ.get("PROMPT_MAX_SEC", max_sec))
     """spec: 'hf:<path in model repo>' or a local wav path. Returns trimmed temp wav path."""
     if spec.startswith("hf:"):
         spec = hf_hub_download("ramin-mahmoodi/Chatterbox-Persian-Expressive", spec[3:])
@@ -53,15 +54,22 @@ def synth(model, text, exaggeration=0.5, cfg_weight=0.5, temperature=0.6, repeti
         model.prepare_conditionals(prep_prompt(prompt), exaggeration=exaggeration)
     else:
         model.conds = copy.deepcopy(model._default_conds)
-    text = normalize_fa(text)
-    chunks = chunk_persian_paragraphs(text, max_chars=125, min_chars=40)
+    if isinstance(text, list):  # segments: [{"text", "exaggeration", "pause_after"}], one generate each
+        chunks = [(normalize_fa(sg["text"]), False) for sg in text]
+        seg_ex = [float(sg.get("exaggeration", exaggeration)) for sg in text]
+        seg_pause = [float(sg.get("pause_after", 0.35)) for sg in text]
+    else:
+        text = normalize_fa(text)
+        chunks = chunk_persian_paragraphs(text, max_chars=125, min_chars=40)
+        seg_ex = [exaggeration] * len(chunks)
+        seg_pause = [None] * len(chunks)
     parts, info = [], []
     fade = int(0.012 * SR)
     for i, (ch, pend) in enumerate(chunks):
         if seed is not None:
             torch.manual_seed(seed + i)
         t0 = time.time()
-        wav = model.generate(ch, language_id=None, exaggeration=exaggeration, cfg_weight=cfg_weight,
+        wav = model.generate(ch, language_id=None, exaggeration=seg_ex[i], cfg_weight=cfg_weight,
                              temperature=temperature, repetition_penalty=repetition_penalty)
         w = wav.squeeze().cpu().numpy().astype(np.float32)
         nz = np.where(np.abs(w) > 0.008)[0]
@@ -71,11 +79,12 @@ def synth(model, text, exaggeration=0.5, cfg_weight=0.5, temperature=0.6, repeti
             w[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
             w[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
         d = len(w) / SR
-        info.append({"chunk": ch, "chars": len(ch), "sec": round(d, 2), "gen_s": round(time.time() - t0, 1)})
+        info.append({"chunk": ch, "chars": len(ch), "exaggeration": seg_ex[i], "sec": round(d, 2), "gen_s": round(time.time() - t0, 1)})
         print(f"  chunk {i+1}/{len(chunks)} {len(ch)}ch -> {d:.2f}s audio in {time.time()-t0:.1f}s", flush=True)
         parts.append(w)
         if i < len(chunks) - 1:
-            parts.append(np.zeros(int((0.45 if pend else 0.32) * SR), dtype=np.float32))
+            pz = seg_pause[i] if seg_pause[i] is not None else (0.45 if pend else 0.32)
+            parts.append(np.zeros(int(pz * SR), dtype=np.float32))
     full = np.concatenate(parts) if parts else np.zeros(SR // 2, dtype=np.float32)
     pk = float(np.max(np.abs(full)))
     if pk > 0.01:
@@ -109,11 +118,13 @@ def main():
     for j in jobs:
         t0 = time.time()
         print(f"job {j['name']}", flush=True)
-        wav, info = synth(model, j["text"], j.get("exaggeration", 0.5), j.get("cfg_weight", 0.5),
+        if j.get("prompt_max_sec"):
+            os.environ["PROMPT_MAX_SEC"] = str(j["prompt_max_sec"])
+        wav, info = synth(model, j.get("segments") or j["text"], j.get("exaggeration", 0.5), j.get("cfg_weight", 0.5),
                           j.get("temperature", 0.6), j.get("repetition_penalty", 1.6), j.get("seed", 1234), j.get("prompt"))
         p = os.path.join(a.out, j["name"] + ".wav")
         sf.write(p, wav, SR)
-        r = {k: v for k, v in j.items() if k != "text"}
+        r = {k: v for k, v in j.items() if k not in ("text", "segments")}
         r.update(file=p, duration=round(len(wav) / SR, 2), gen_seconds=round(time.time() - t0, 1), chunks=info)
         report.append(r)
         print(f"  -> {p} {r['duration']}s (took {r['gen_seconds']}s)", flush=True)
