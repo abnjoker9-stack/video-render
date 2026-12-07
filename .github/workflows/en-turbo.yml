@@ -1,0 +1,25 @@
+name: en-turbo
+on:
+  workflow_dispatch: {}
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          python -m pip install -U pip
+          pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install chatterbox-tts --no-deps
+          pip install "numpy<2" librosa==0.11.0 s3tokenizer transformers==5.2.0 diffusers==0.29.0 resemble-perth conformer==0.3.2 safetensors==0.5.3 pyloudnorm omegaconf soundfile faster-whisper huggingface_hub
+      - name: Synthesize
+        run: python tts/turbo_en.py tts/refs/en out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: en-turbo-${{ github.run_id }}
+          path: out
+          retention-days: 1
