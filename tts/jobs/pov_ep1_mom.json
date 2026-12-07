@@ -1,0 +1,132 @@
+[
+ {
+  "name": "mom_af_heart",
+  "prompt": "tts/refs/mom_af_heart.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ },
+ {
+  "name": "mom_af_sarah",
+  "prompt": "tts/refs/mom_af_sarah.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ },
+ {
+  "name": "mom_bf_emma",
+  "prompt": "tts/refs/mom_bf_emma.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ },
+ {
+  "name": "mom_bf_isabella",
+  "prompt": "tts/refs/mom_bf_isabella.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ },
+ {
+  "name": "mom_af_kore",
+  "prompt": "tts/refs/mom_af_kore.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ }
+]
