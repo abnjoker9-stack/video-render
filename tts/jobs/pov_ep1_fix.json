@@ -60,7 +60,7 @@
   "cfg_weight": 0.5,
   "temperature": 0.6,
   "repetition_penalty": 1.6,
-  "seed": 3000,
+  "seed": 4000,
   "exaggeration": 0.45,
   "segments": [
    {
@@ -87,7 +87,7 @@
   "cfg_weight": 0.5,
   "temperature": 0.6,
   "repetition_penalty": 1.6,
-  "seed": 4000,
+  "seed": 5000,
   "exaggeration": 0.45,
   "segments": [
    {
@@ -195,7 +195,7 @@
   "cfg_weight": 0.5,
   "temperature": 0.6,
   "repetition_penalty": 1.6,
-  "seed": 4000,
+  "seed": 5000,
   "exaggeration": 0.35,
   "segments": [
    {
@@ -218,20 +218,10 @@
    {
     "text": "تو جای من بودی برمی‌گشتی خونه؟",
     "exaggeration": 0.45,
-    "pause_after": 0.35
+    "pause_after": 0.3
    },
    {
-    "text": "یک.",
-    "exaggeration": 0.45,
-    "pause_after": 0.55
-   },
-   {
-    "text": "یا جواب اون پیام رو می‌دادی؟",
-    "exaggeration": 0.45,
-    "pause_after": 0.35
-   },
-   {
-    "text": "دو.",
+    "text": "یک. یا جواب اون پیام رو می‌دادی؟ دو.",
     "exaggeration": 0.45,
     "pause_after": 0
    }
@@ -250,20 +240,10 @@
    {
     "text": "تو جای من بودی برمی‌گشتی خونه؟",
     "exaggeration": 0.45,
-    "pause_after": 0.35
+    "pause_after": 0.3
    },
    {
-    "text": "یک.",
-    "exaggeration": 0.45,
-    "pause_after": 0.55
-   },
-   {
-    "text": "یا جواب اون پیام رو می‌دادی؟",
-    "exaggeration": 0.45,
-    "pause_after": 0.35
-   },
-   {
-    "text": "دو.",
+    "text": "یک. یا جواب اون پیام رو می‌دادی؟ دو.",
     "exaggeration": 0.45,
     "pause_after": 0
    }
