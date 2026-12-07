@@ -1,0 +1,104 @@
+[
+ {
+  "name": "A_s1_1234",
+  "prompt": "tts/refs/user_voice_fa.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "نمیدونم چرا، ولی امروز همه‌چی خیلی ساکته.",
+    "exaggeration": 0.3,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "A_s1_2024",
+  "prompt": "tts/refs/user_voice_fa.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2024,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "نمیدونم چرا، ولی امروز همه‌چی خیلی ساکته.",
+    "exaggeration": 0.3,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "A_s2_1234",
+  "prompt": "tts/refs/user_voice_fa.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.4,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.25,
+  "segments": [
+   {
+    "text": "نمیدونم چرا، ولی امروز همه‌چی خیلی ساکته.",
+    "exaggeration": 0.25,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "A_s2_2024",
+  "prompt": "tts/refs/user_voice_fa.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.4,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 2024,
+  "exaggeration": 0.25,
+  "segments": [
+   {
+    "text": "نمیدونم چرا، ولی امروز همه‌چی خیلی ساکته.",
+    "exaggeration": 0.25,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "A_s3_1234",
+  "prompt": "tts/refs/user_voice_fa.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.65,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.35,
+  "segments": [
+   {
+    "text": "نمیدونم چرا، ولی امروز همه‌چی خیلی ساکته.",
+    "exaggeration": 0.35,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "A_s3_2024",
+  "prompt": "tts/refs/user_voice_fa.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.3,
+  "temperature": 0.65,
+  "repetition_penalty": 1.6,
+  "seed": 2024,
+  "exaggeration": 0.35,
+  "segments": [
+   {
+    "text": "نمیدونم چرا، ولی امروز همه‌چی خیلی ساکته.",
+    "exaggeration": 0.35,
+    "pause_after": 0
+   }
+  ]
+ }
+]
