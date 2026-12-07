@@ -1,0 +1,636 @@
+[
+ {
+  "name": "g01a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دیشب ساعت سه، کل تهران غیب شد.",
+    "exaggeration": 0.4,
+    "pause_after": 0.8
+   },
+   {
+    "text": "به جز من.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g01b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دیشب ساعت سه، کل تهران غیب شد.",
+    "exaggeration": 0.4,
+    "pause_after": 0.8
+   },
+   {
+    "text": "به جز من.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g02a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "سه ساعت قبل.",
+    "exaggeration": 0.3,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g02b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "سه ساعت قبل.",
+    "exaggeration": 0.3,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g03a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "هیچ صدایی نمیومد.",
+    "exaggeration": 0.3,
+    "pause_after": 0.4
+   },
+   {
+    "text": "نه ماشین، نه همسایه.",
+    "exaggeration": 0.3,
+    "pause_after": 0.5
+   },
+   {
+    "text": "حتی کلاغا.",
+    "exaggeration": 0.35,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g03b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "هیچ صدایی نمیومد.",
+    "exaggeration": 0.3,
+    "pause_after": 0.4
+   },
+   {
+    "text": "نه ماشین، نه همسایه.",
+    "exaggeration": 0.3,
+    "pause_after": 0.5
+   },
+   {
+    "text": "حتی کلاغا.",
+    "exaggeration": 0.35,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g04a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.5,
+  "segments": [
+   {
+    "text": "مامان؟",
+    "exaggeration": 0.5,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g04b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.5,
+  "segments": [
+   {
+    "text": "مامان؟",
+    "exaggeration": 0.5,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g05a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "همه ساعت سه شب آخرین بار آنلاین بودن.",
+    "exaggeration": 0.45,
+    "pause_after": 0.5
+   },
+   {
+    "text": "همه‌شون.",
+    "exaggeration": 0.55,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g05b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "همه ساعت سه شب آخرین بار آنلاین بودن.",
+    "exaggeration": 0.45,
+    "pause_after": 0.5
+   },
+   {
+    "text": "همه‌شون.",
+    "exaggeration": 0.55,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g06a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "گوشیش اینجا بود. چاییش هنوز داغ بود.",
+    "exaggeration": 0.45,
+    "pause_after": 0.6
+   },
+   {
+    "text": "یعنی همین الان اینجا بوده.",
+    "exaggeration": 0.55,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g06b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "گوشیش اینجا بود. چاییش هنوز داغ بود.",
+    "exaggeration": 0.45,
+    "pause_after": 0.6
+   },
+   {
+    "text": "یعنی همین الان اینجا بوده.",
+    "exaggeration": 0.55,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g07a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.35,
+  "segments": [
+   {
+    "text": "صد و ده هم جواب نداد.",
+    "exaggeration": 0.35,
+    "pause_after": 0.45
+   },
+   {
+    "text": "ماشینا وسط اتوبان وایساده بودن.",
+    "exaggeration": 0.35,
+    "pause_after": 0.5
+   },
+   {
+    "text": "با در باز.",
+    "exaggeration": 0.4,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g07b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.35,
+  "segments": [
+   {
+    "text": "صد و ده هم جواب نداد.",
+    "exaggeration": 0.35,
+    "pause_after": 0.45
+   },
+   {
+    "text": "ماشینا وسط اتوبان وایساده بودن.",
+    "exaggeration": 0.35,
+    "pause_after": 0.5
+   },
+   {
+    "text": "با در باز.",
+    "exaggeration": 0.4,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g08a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.55,
+  "segments": [
+   {
+    "text": "کسی هست؟",
+    "exaggeration": 0.55,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g08b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.55,
+  "segments": [
+   {
+    "text": "کسی هست؟",
+    "exaggeration": 0.55,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g09a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "نون داشت میسوخت.",
+    "exaggeration": 0.3,
+    "pause_after": 0.45
+   },
+   {
+    "text": "هیچکس نبود که درش بیاره.",
+    "exaggeration": 0.3,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g09b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.3,
+  "segments": [
+   {
+    "text": "نون داشت میسوخت.",
+    "exaggeration": 0.3,
+    "pause_after": 0.45
+   },
+   {
+    "text": "هیچکس نبود که درش بیاره.",
+    "exaggeration": 0.3,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g10a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "تو هم بیداری؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.55
+   },
+   {
+    "text": "هیچ صدایی نده.",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "اونا صدا رو دنبال می‌کنن.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g10b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "تو هم بیداری؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.55
+   },
+   {
+    "text": "هیچ صدایی نده.",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "اونا صدا رو دنبال می‌کنن.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g11a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "ولی من دو بار داد زده بودم.",
+    "exaggeration": 0.4,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g11b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "ولی من دو بار داد زده بودم.",
+    "exaggeration": 0.4,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g13a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "صدای مامانم بود.",
+    "exaggeration": 0.4,
+    "pause_after": 0.45
+   },
+   {
+    "text": "مطمئنم بود.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g13b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "صدای مامانم بود.",
+    "exaggeration": 0.4,
+    "pause_after": 0.45
+   },
+   {
+    "text": "مطمئنم بود.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g14a",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "تو جای من بودی برمی‌گشتی خونه؟ یک.",
+    "exaggeration": 0.45,
+    "pause_after": 0.55
+   },
+   {
+    "text": "یا جواب اون پیام رو می‌دادی؟ دو.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "g14b",
+  "prompt": "tts/refs/user_voice.wav",
+  "prompt_max_sec": 10,
+  "cfg_weight": 0.5,
+  "temperature": 0.6,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.45,
+  "segments": [
+   {
+    "text": "تو جای من بودی برمی‌گشتی خونه؟ یک.",
+    "exaggeration": 0.45,
+    "pause_after": 0.55
+   },
+   {
+    "text": "یا جواب اون پیام رو می‌دادی؟ دو.",
+    "exaggeration": 0.45,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "m12a",
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 1234,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ },
+ {
+  "name": "m12b",
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 2000,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ },
+ {
+  "name": "m12c",
+  "cfg_weight": 0.3,
+  "temperature": 0.55,
+  "repetition_penalty": 1.6,
+  "seed": 3000,
+  "exaggeration": 0.4,
+  "segments": [
+   {
+    "text": "دخترم.",
+    "exaggeration": 0.4,
+    "pause_after": 0.6
+   },
+   {
+    "text": "کجا رفتی؟",
+    "exaggeration": 0.4,
+    "pause_after": 0.5
+   },
+   {
+    "text": "بیا خونه.",
+    "exaggeration": 0.4
+   }
+  ]
+ }
+]
