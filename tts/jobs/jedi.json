@@ -1,6 +1,6 @@
 [
  {
-  "name": "c_x9_11",
+  "name": "f_x9_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.25,
@@ -10,19 +10,14 @@
   "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدییی؟!",
-    "exaggeration": 0.9,
-    "pause_after": 0.2
-   },
-   {
-    "text": "خودشیییی؟!",
+    "text": "جدی خودشی؟؟",
     "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "c_x9_2024",
+  "name": "f_x9_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.25,
@@ -32,19 +27,14 @@
   "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدییی؟!",
-    "exaggeration": 0.9,
-    "pause_after": 0.2
-   },
-   {
-    "text": "خودشیییی؟!",
+    "text": "جدی خودشی؟؟",
     "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "c_x12_11",
+  "name": "f_x12_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.2,
@@ -54,19 +44,14 @@
   "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدییی؟!",
-    "exaggeration": 1.2,
-    "pause_after": 0.2
-   },
-   {
-    "text": "خودشیییی؟!",
+    "text": "جدی خودشی؟؟",
     "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "c_x12_2024",
+  "name": "f_x12_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.2,
@@ -76,19 +61,14 @@
   "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدییی؟!",
-    "exaggeration": 1.2,
-    "pause_after": 0.2
-   },
-   {
-    "text": "خودشیییی؟!",
+    "text": "جدی خودشی؟؟",
     "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "d_x9_11",
+  "name": "g_x9_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.25,
@@ -98,19 +78,14 @@
   "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدی؟!",
-    "exaggeration": 0.9,
-    "pause_after": 0.15
-   },
-   {
-    "text": "خوده خودشی؟!",
+    "text": "جدی خودشیییی؟؟!",
     "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "d_x9_2024",
+  "name": "g_x9_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.25,
@@ -120,19 +95,14 @@
   "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدی؟!",
-    "exaggeration": 0.9,
-    "pause_after": 0.15
-   },
-   {
-    "text": "خوده خودشی؟!",
+    "text": "جدی خودشیییی؟؟!",
     "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "d_x12_11",
+  "name": "g_x12_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.2,
@@ -142,19 +112,14 @@
   "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدی؟!",
-    "exaggeration": 1.2,
-    "pause_after": 0.15
-   },
-   {
-    "text": "خوده خودشی؟!",
+    "text": "جدی خودشیییی؟؟!",
     "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "d_x12_2024",
+  "name": "g_x12_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.2,
@@ -164,19 +129,14 @@
   "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدی؟!",
-    "exaggeration": 1.2,
-    "pause_after": 0.15
-   },
-   {
-    "text": "خوده خودشی؟!",
+    "text": "جدی خودشیییی؟؟!",
     "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "e_x9_11",
+  "name": "h_x9_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.25,
@@ -186,14 +146,14 @@
   "exaggeration": 0.9,
   "segments": [
    {
-    "text": "وای جدی؟! خودشی؟!",
+    "text": "جدیی خودشی؟!",
     "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "e_x9_2024",
+  "name": "h_x9_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.25,
@@ -203,14 +163,14 @@
   "exaggeration": 0.9,
   "segments": [
    {
-    "text": "وای جدی؟! خودشی؟!",
+    "text": "جدیی خودشی؟!",
     "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "e_x12_11",
+  "name": "h_x12_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.2,
@@ -220,14 +180,14 @@
   "exaggeration": 1.2,
   "segments": [
    {
-    "text": "وای جدی؟! خودشی؟!",
+    "text": "جدیی خودشی؟!",
     "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "e_x12_2024",
+  "name": "h_x12_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
   "cfg_weight": 0.2,
@@ -237,7 +197,7 @@
   "exaggeration": 1.2,
   "segments": [
    {
-    "text": "وای جدی؟! خودشی؟!",
+    "text": "جدیی خودشی؟!",
     "exaggeration": 1.2,
     "pause_after": 0
    }
