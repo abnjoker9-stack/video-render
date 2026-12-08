@@ -1,234 +1,244 @@
 [
  {
-  "name": "a_e7_11",
+  "name": "c_x9_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.3,
-  "temperature": 0.75,
+  "cfg_weight": 0.25,
+  "temperature": 0.8,
   "repetition_penalty": 1.6,
   "seed": 11,
-  "exaggeration": 0.7,
+  "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدی؟",
-    "exaggeration": 0.7,
-    "pause_after": 0.25
+    "text": "جدییی؟!",
+    "exaggeration": 0.9,
+    "pause_after": 0.2
    },
    {
-    "text": "خودشی؟",
-    "exaggeration": 0.7,
+    "text": "خودشیییی؟!",
+    "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "a_e7_7",
+  "name": "c_x9_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.3,
-  "temperature": 0.75,
-  "repetition_penalty": 1.6,
-  "seed": 7,
-  "exaggeration": 0.7,
-  "segments": [
-   {
-    "text": "جدی؟",
-    "exaggeration": 0.7,
-    "pause_after": 0.25
-   },
-   {
-    "text": "خودشی؟",
-    "exaggeration": 0.7,
-    "pause_after": 0
-   }
-  ]
- },
- {
-  "name": "a_e7_2024",
-  "prompt": "tts/refs/tmp_ref_j.wav",
-  "prompt_max_sec": 12,
-  "cfg_weight": 0.3,
-  "temperature": 0.75,
+  "cfg_weight": 0.25,
+  "temperature": 0.8,
   "repetition_penalty": 1.6,
   "seed": 2024,
-  "exaggeration": 0.7,
+  "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدی؟",
-    "exaggeration": 0.7,
-    "pause_after": 0.25
+    "text": "جدییی؟!",
+    "exaggeration": 0.9,
+    "pause_after": 0.2
    },
    {
-    "text": "خودشی؟",
-    "exaggeration": 0.7,
+    "text": "خودشیییی؟!",
+    "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "a_e6_11",
+  "name": "c_x12_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.4,
-  "temperature": 0.7,
+  "cfg_weight": 0.2,
+  "temperature": 0.85,
   "repetition_penalty": 1.6,
   "seed": 11,
-  "exaggeration": 0.6,
+  "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدی؟",
-    "exaggeration": 0.6,
-    "pause_after": 0.25
+    "text": "جدییی؟!",
+    "exaggeration": 1.2,
+    "pause_after": 0.2
    },
    {
-    "text": "خودشی؟",
-    "exaggeration": 0.6,
+    "text": "خودشیییی؟!",
+    "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "a_e6_7",
+  "name": "c_x12_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.4,
-  "temperature": 0.7,
-  "repetition_penalty": 1.6,
-  "seed": 7,
-  "exaggeration": 0.6,
-  "segments": [
-   {
-    "text": "جدی؟",
-    "exaggeration": 0.6,
-    "pause_after": 0.25
-   },
-   {
-    "text": "خودشی؟",
-    "exaggeration": 0.6,
-    "pause_after": 0
-   }
-  ]
- },
- {
-  "name": "a_e6_2024",
-  "prompt": "tts/refs/tmp_ref_j.wav",
-  "prompt_max_sec": 12,
-  "cfg_weight": 0.4,
-  "temperature": 0.7,
+  "cfg_weight": 0.2,
+  "temperature": 0.85,
   "repetition_penalty": 1.6,
   "seed": 2024,
-  "exaggeration": 0.6,
+  "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدی؟",
-    "exaggeration": 0.6,
-    "pause_after": 0.25
+    "text": "جدییی؟!",
+    "exaggeration": 1.2,
+    "pause_after": 0.2
    },
    {
-    "text": "خودشی؟",
-    "exaggeration": 0.6,
+    "text": "خودشیییی؟!",
+    "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "b_e7_11",
+  "name": "d_x9_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.3,
-  "temperature": 0.75,
+  "cfg_weight": 0.25,
+  "temperature": 0.8,
   "repetition_penalty": 1.6,
   "seed": 11,
-  "exaggeration": 0.7,
+  "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدی خودشی؟",
-    "exaggeration": 0.7,
+    "text": "جدی؟!",
+    "exaggeration": 0.9,
+    "pause_after": 0.15
+   },
+   {
+    "text": "خوده خودشی؟!",
+    "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "b_e7_7",
+  "name": "d_x9_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.3,
-  "temperature": 0.75,
-  "repetition_penalty": 1.6,
-  "seed": 7,
-  "exaggeration": 0.7,
-  "segments": [
-   {
-    "text": "جدی خودشی؟",
-    "exaggeration": 0.7,
-    "pause_after": 0
-   }
-  ]
- },
- {
-  "name": "b_e7_2024",
-  "prompt": "tts/refs/tmp_ref_j.wav",
-  "prompt_max_sec": 12,
-  "cfg_weight": 0.3,
-  "temperature": 0.75,
+  "cfg_weight": 0.25,
+  "temperature": 0.8,
   "repetition_penalty": 1.6,
   "seed": 2024,
-  "exaggeration": 0.7,
+  "exaggeration": 0.9,
   "segments": [
    {
-    "text": "جدی خودشی؟",
-    "exaggeration": 0.7,
+    "text": "جدی؟!",
+    "exaggeration": 0.9,
+    "pause_after": 0.15
+   },
+   {
+    "text": "خوده خودشی؟!",
+    "exaggeration": 0.9,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "b_e6_11",
+  "name": "d_x12_11",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.4,
-  "temperature": 0.7,
+  "cfg_weight": 0.2,
+  "temperature": 0.85,
   "repetition_penalty": 1.6,
   "seed": 11,
-  "exaggeration": 0.6,
+  "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدی خودشی؟",
-    "exaggeration": 0.6,
+    "text": "جدی؟!",
+    "exaggeration": 1.2,
+    "pause_after": 0.15
+   },
+   {
+    "text": "خوده خودشی؟!",
+    "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
  },
  {
-  "name": "b_e6_7",
+  "name": "d_x12_2024",
   "prompt": "tts/refs/tmp_ref_j.wav",
   "prompt_max_sec": 12,
-  "cfg_weight": 0.4,
-  "temperature": 0.7,
-  "repetition_penalty": 1.6,
-  "seed": 7,
-  "exaggeration": 0.6,
-  "segments": [
-   {
-    "text": "جدی خودشی؟",
-    "exaggeration": 0.6,
-    "pause_after": 0
-   }
-  ]
- },
- {
-  "name": "b_e6_2024",
-  "prompt": "tts/refs/tmp_ref_j.wav",
-  "prompt_max_sec": 12,
-  "cfg_weight": 0.4,
-  "temperature": 0.7,
+  "cfg_weight": 0.2,
+  "temperature": 0.85,
   "repetition_penalty": 1.6,
   "seed": 2024,
-  "exaggeration": 0.6,
+  "exaggeration": 1.2,
   "segments": [
    {
-    "text": "جدی خودشی؟",
-    "exaggeration": 0.6,
+    "text": "جدی؟!",
+    "exaggeration": 1.2,
+    "pause_after": 0.15
+   },
+   {
+    "text": "خوده خودشی؟!",
+    "exaggeration": 1.2,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "e_x9_11",
+  "prompt": "tts/refs/tmp_ref_j.wav",
+  "prompt_max_sec": 12,
+  "cfg_weight": 0.25,
+  "temperature": 0.8,
+  "repetition_penalty": 1.6,
+  "seed": 11,
+  "exaggeration": 0.9,
+  "segments": [
+   {
+    "text": "وای جدی؟! خودشی؟!",
+    "exaggeration": 0.9,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "e_x9_2024",
+  "prompt": "tts/refs/tmp_ref_j.wav",
+  "prompt_max_sec": 12,
+  "cfg_weight": 0.25,
+  "temperature": 0.8,
+  "repetition_penalty": 1.6,
+  "seed": 2024,
+  "exaggeration": 0.9,
+  "segments": [
+   {
+    "text": "وای جدی؟! خودشی؟!",
+    "exaggeration": 0.9,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "e_x12_11",
+  "prompt": "tts/refs/tmp_ref_j.wav",
+  "prompt_max_sec": 12,
+  "cfg_weight": 0.2,
+  "temperature": 0.85,
+  "repetition_penalty": 1.6,
+  "seed": 11,
+  "exaggeration": 1.2,
+  "segments": [
+   {
+    "text": "وای جدی؟! خودشی؟!",
+    "exaggeration": 1.2,
+    "pause_after": 0
+   }
+  ]
+ },
+ {
+  "name": "e_x12_2024",
+  "prompt": "tts/refs/tmp_ref_j.wav",
+  "prompt_max_sec": 12,
+  "cfg_weight": 0.2,
+  "temperature": 0.85,
+  "repetition_penalty": 1.6,
+  "seed": 2024,
+  "exaggeration": 1.2,
+  "segments": [
+   {
+    "text": "وای جدی؟! خودشی؟!",
+    "exaggeration": 1.2,
     "pause_after": 0
    }
   ]
