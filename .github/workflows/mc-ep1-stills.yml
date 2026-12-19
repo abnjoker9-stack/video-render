@@ -1,0 +1,42 @@
+name: mc-ep1-stills
+# Preview stills for the Minecraft fan animation ep1 "DON'T LOOK AWAY" (Blender 5, EEVEE, 1280x720).
+on:
+  workflow_dispatch:
+    inputs:
+      shots: {default: "1,2,3,4,5,6,7,8"}
+      samples: {default: "24"}
+      res: {default: "100"}
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: mc_ep1}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: mc_ep1}
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 > /dev/null
+          pip install -q pillow
+      - uses: actions/cache@v4
+        with: {path: mc_ep1/blender, key: mc-ep1-blender-5.0.1-x64}
+      - name: blender + rig + skins
+        run: |
+          if [ ! -x blender/blender ]; then
+            curl -sL https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz | tar xJ
+            mv blender-5.0.1-linux-x64 blender
+          fi
+          SRC=https://raw.githubusercontent.com/maybestuckyou-lang/jj-mikey-hd/main
+          mkdir -p rig assets
+          curl -sfL -o rig/rig.zip $SRC/rig/R-G_MC_Rig_v1.0.zip && unzip -oq rig/rig.zip -d rig/
+          for a in jj_skin_noeyes mikey_skin_noface wrap_red wrap_green wrap_blue wrap_gold wrap_purple; do curl -sfL -o assets/$a.png $SRC/assets/$a.png; done
+          ls rig rig/* | head; ls assets
+      - run: python fetch_tex.py
+      - name: render
+        run: |
+          mkdir -p out
+          ./blender/blender -b -P scene_ep1.py -- --shots ${{ inputs.shots }} --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out $PWD/out 2>&1 | tee out/log.txt | grep -E "FRAMING|STILL_TIME|BLOOM|Error|rror|SCENE_DONE|Traceback|line [0-9]|missing" | head -120
+          ls out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mc-ep1-stills, path: mc_ep1/out/, retention-days: 3}
