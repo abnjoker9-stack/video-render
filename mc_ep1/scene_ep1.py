@@ -258,10 +258,15 @@ str_m = flat_mat("string", srgb("c9b9a0"))
 GS = 0.6
 GIFT = empty("blackgift", (0, 0.6, 0))
 BODY = empty("gift_body", (0, 0, 0), GIFT)
-box("gb_box", (0, 0, GS/2), (GS, GS, GS), blk_m, BODY)
-box("gb_ribx", (0, 0, GS/2), (GS + 0.012, 0.07, GS + 0.004), rib_m, BODY)
-box("gb_riby", (0, 0, GS/2), (0.07, GS + 0.012, GS + 0.004), rib_m, BODY)
-INNER = box("gb_inside", (0, 0, GS - 0.02), (GS - 0.06, GS - 0.06, 0.02), emat("gift_inside", "c070ff", 6.0, "gift"), BODY)
+WT = 0.04
+box("gb_bottom", (0, 0, WT/2), (GS, GS, WT), blk_m, BODY)
+for sg in (-1, 1):
+    box("gb_wall", (0, sg*(GS - WT)/2, GS/2), (GS, WT, GS), blk_m, BODY)
+    box("gb_wall", (sg*(GS - WT)/2, 0, GS/2), (WT, GS - 2*WT, GS), blk_m, BODY)
+    box("gb_rib", (0, sg*(GS/2 + 0.004), GS/2), (0.07, 0.008, GS), rib_m, BODY)
+    box("gb_rib", (sg*(GS/2 + 0.004), 0, GS/2), (0.008, 0.07, GS), rib_m, BODY)
+box("gb_rib", (0, 0, -0.003), (0.07, GS, 0.006), rib_m, BODY); box("gb_rib", (0, 0, -0.003), (GS, 0.07, 0.006), rib_m, BODY)
+INNER = box("gb_inside", (0, 0, GS - 0.2), (GS - 2*WT - 0.004, GS - 2*WT - 0.004, 0.02), emat("gift_inside", "b45cff", 5.0, "gift"), BODY)
 LID = empty("gift_lid", (0, 0, GS), GIFT)
 box("gl_box", (0, 0, 0.05), (GS + 0.05, GS + 0.05, 0.13), blk_m, LID)
 box("gl_ribx", (0, 0, 0.05), (GS + 0.062, 0.075, 0.134), rib_m, LID)
@@ -321,18 +326,18 @@ for o in BULB.children: o.visible_shadow = False
 # snow globe (tiny JJ house inside)
 GLOBE = empty("globe", (0, 0, -20))
 tbox("globe_base", (0, 0, 0.035), (0.2, 0.2, 0.07), "dark_oak_planks.png", GLOBE)
-box("globe_snowbase", (0, 0, 0.078), (0.17, 0.17, 0.016), flat_mat("gsnow", srgb("f6f9ff")), GLOBE)
+box("globe_snowbase", (0, 0, 0.078), (0.17, 0.17, 0.016), flat_mat("gsnow", srgb("aeb6c6")), GLOBE)
 box("globe_house", (0, 0, 0.115), (0.07, 0.06, 0.06), blockmat("spruce_planks.png_tile", os.path.join(T, "spruce_planks.png")), GLOBE)
-box("globe_roof", (0, 0, 0.153), (0.085, 0.075, 0.022), flat_mat("groof", srgb("f4f8ff")), GLOBE)
+box("globe_roof", (0, 0, 0.153), (0.085, 0.075, 0.022), flat_mat("groof", srgb("c9d2e2")), GLOBE)
 box("globe_win", (0, -0.031, 0.115), (0.022, 0.004, 0.022), emat("gwin", "ffbe55", 2.5, "globe"), GLOBE)
 box("globe_tree", (0.05, 0.03, 0.12), (0.03, 0.03, 0.07), flat_mat("gtree", srgb("2e7a3e")), GLOBE)
 glass = bpy.data.materials.new("glass"); glass.use_nodes = True
 gb = glass.node_tree.nodes["Principled BSDF"]; gb.inputs["Base Color"].default_value = (0.9, 0.95, 1, 1); gb.inputs["Roughness"].default_value = 0.05
-gb.inputs["Alpha"].default_value = 0.16; gb.inputs["Specular IOR Level"].default_value = 1.0
+gb.inputs["Alpha"].default_value = 0.12; gb.inputs["Specular IOR Level"].default_value = 0.6
 try: glass.surface_render_method = "BLENDED"
 except Exception: pass
 GS_ = sphere("globe_glass", (0, 0, 0.14), 0.1, glass, 32); GS_.parent = GLOBE; GS_.location = (0, 0, 0.14)
-gfl = flat_mat("gflake", srgb("ffffff"), emit=0.4)
+gfl = flat_mat("gflake", srgb("e8eeff"), emit=0.15)
 rr5 = random.Random(8)
 for i in range(30):
     a = rr5.uniform(0, 6.28); d = rr5.uniform(0, 0.08); o = box("globe_flake", (0, 0, 0), (0.008, 0.008, 0.008), gfl, GLOBE)
@@ -353,7 +358,7 @@ bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, RH/2)); VOL = bpy.contex
 vm = bpy.data.materials.new("haze"); vm.use_nodes = True; vnt = vm.node_tree
 for x in list(vnt.nodes):
     if x.type != "OUTPUT_MATERIAL": vnt.nodes.remove(x)
-pv_ = vnt.nodes.new("ShaderNodeVolumePrincipled"); pv_.inputs["Density"].default_value = 0.035; pv_.inputs["Anisotropy"].default_value = 0.35
+pv_ = vnt.nodes.new("ShaderNodeVolumePrincipled"); pv_.inputs["Density"].default_value = 0.022; pv_.inputs["Anisotropy"].default_value = 0.35
 pv_.inputs["Color"].default_value = (1, 1, 1, 1)
 vnt.links.new(pv_.outputs[0], [x for x in vnt.nodes if x.type == "OUTPUT_MATERIAL"][0].inputs["Volume"])
 VOL.data.materials.append(vm); VOL.visible_shadow = False
@@ -382,7 +387,7 @@ MK = Char("Mikey", os.path.join(A, "mikey_skin_noface.png"), iris=srgb("101010")
 CHARS = (JJ, MK)
 EXPR.update({
     "huh":    ((1.18, 1.08), 0.85, (-0.25, 0), 0.0, (0.9, 1.0, 0.22), (0.05, -10), 0),
-    "idea":   ((1.12, 1.05), 1.0, (0.0, 0), 0.08, (0.9, 2.2, 0.0), (0.045, 10), 0),
+    "idea":   ((1.12, 1.05), 1.0, (0.0, 0), 0.08, (0.9, 2.2, 0.0), (0.05, -6), 0),
     "curious": ((1.05, 1.0), 1.0, (0.1, 0), 0.05, (0.7, 1.3, 0.05), (0.03, -6), 0),
     "scared": ((1.3, 1.15), 0.55, (-0.5, 0), 0.0, (1.6, 1.2, 0.28), (0.04, -16), 0),
 })
@@ -480,7 +485,9 @@ def reset():
     GIFT.parent = None; GIFT.location = (0, 0.6, 0); GIFT.rotation_euler = (0, 0, 0); GIFT.scale = (1, 1, 1)
     LID.parent = GIFT; LID.matrix_parent_inverse = Matrix.Identity(4)
     LID.location = (0, 0, GS); LID.rotation_euler = (0, 0, 0); hide_tree(GIFT, False); hide_tree(LID, False)
-    GLOBE.parent = None; GLOBE.location = (0, 0, -20); BURST.scale = (1, 1, 1)
+    for o in sc.objects:
+        if o.name.startswith(("plate", "mug", "lant_table")): hide_tree(o, False)
+    GLOBE.parent = None; GLOBE.location = (0, 0, -20); GLOBE.scale = (1, 1, 1); BURST.scale = (1, 1, 1)
     place_arm(ARM_R, None, None); place_arm(ARM_L, None, None)
     set_key(None)
     for _L in (GIFT_L, GIFT_L2): _L.data.cutoff_distance = 1.7
@@ -507,16 +514,16 @@ def s1():
     gift_at(0.0, 0.55, cam, yaw_off=-8)
     hide_tree(PUFF, False); PUFF.location = GIFT.location
     set_cam(cam, (0.0, 0.75, 0.55), 40, roll=-3, fstop=4.0, focus=3.3)
-    place_arm(ARM_R, (0.3, -0.42, 0.12), (0.08, -0.13, -0.8), roll=8)
+    place_arm(ARM_R, (0.3, -0.42, 0.12), (0.05, -0.03, -0.8), roll=8)
     return cam
 
 @shot(2, "JJ by the tree, 'Huh?', surprised, looking into the lens")
 def s2():
     cam = (0.2, -1.5, 1.6)
     gift_at(0.0, 0.55, cam); hide_char(MK)
-    place_char(JJ, JJP, cam, rarm=(30, 34), larm=(30, 34), relb=75, lelb=75, head=(-4, 0, 10))
+    place_char(JJ, JJP, cam, rarm=(18, 28), larm=(18, 28), relb=45, lelb=45, head=(-4, 0, 10))
     face(JJ, "huh", 1); brows(JJ, rdz=-0.012, rrot=12, ldz=0.03, lrot=-14)
-    set_cam(cam, (JJP[0], JJP[1], 1.5), 50, fstop=2.2, focus=(Vector(head_pt(JJ)) - Vector(cam)).length)
+    set_cam(cam, (JJP[0], JJP[1], 1.57), 50, fstop=2.2, focus=(Vector(head_pt(JJ)) - Vector(cam)).length)
     set_key(head_pt(JJ), (-0.6, -0.6, 2.1), 70)
     return cam
 
@@ -524,7 +531,7 @@ def s2():
 def s3():
     cam = (-0.15, -1.3, 1.6)
     gift_at(0.0, 0.55, cam); hide_char(JJ)
-    place_char(MK, MKP, cam, yaw_off=22, rarm=(84, 18), relb=6, larm=(58, 8), lelb=75, head=(-3, -22, -6), lean=4)
+    place_char(MK, MKP, cam, yaw_off=40, rarm=(86, 14), relb=6, larm=(58, 8), lelb=75, head=(-3, -38, -6), lean=4)
     face(MK, "curious", 1); brows(MK, ldz=0.02, lrot=-10)
     set_cam(cam, (MKP[0], MKP[1], 1.45), 45, fstop=2.2, focus=(Vector(head_pt(MK)) - Vector(cam)).length)
     set_key(head_pt(MK), (0.6, -0.4, 2.1), 70)
@@ -548,8 +555,9 @@ POSES_SHOCK = dict(rarm=(70, 65), larm=(70, 65), relb=50, lelb=50, lean=-8)
 def s5():
     cam = (0.5, -1.15, 1.6)
     gift_at(0.0, -0.45, cam); hide_char(MK)
-    place_char(JJ, JJP, cam, rarm=(100, 45), relb=118, larm=(8, 6), head=(-4, 0, -4))
-    face(JJ, "idea", 1); brows(JJ, ldz=0.028, lrot=-12, rdz=0.0, rrot=10)
+    place_char(JJ, JJP, cam, rarm=(128, 48), relb=112, larm=(8, 6), head=(-4, 0, -4))
+    face(JJ, "idea", 1); brows(JJ, ldz=0.03, lrot=-14, rdz=0.008, rrot=-4)
+    if not MOCK: pkey(JJ.P["Lip"], 1, scale=(1.05, 1, 1.9))
     hide_tree(BULB, False); BULB.location = (JJP[0] + 0.5, JJP[1] - 0.05, 1.98)
     set_cam(cam, (JJP[0] + 0.12, JJP[1], 1.68), 45, fstop=2.2, focus=(Vector(head_pt(JJ)) - Vector(cam)).length)
     set_key(head_pt(JJ), (-0.5, -0.5, 2.1), 75)
@@ -558,7 +566,9 @@ def s5():
 @shot(6, "power out: only the purple glow + faint silhouettes, her shaking hands")
 def s6():
     cam = (-0.3, -2.0, 1.6)
-    GIFT.location = (CT[0], CT[1] - 0.15, 0.51); GIFT.rotation_euler = (0, 0, R(yaw_face((CT[0], CT[1]), cam) - 6))
+    for o in sc.objects:
+        if o.name.startswith(("plate", "mug", "lant_table")): hide_tree(o, True)
+    GIFT.location = (CT[0], CT[1], 0.51); GIFT.rotation_euler = (0, 0, R(yaw_face((CT[0], CT[1]), cam) - 6))
     for g in ("fire", "tree", "lantern", "room", "outside", "fx"): set_group(g, 0.0)
     set_group("fire", 0.03); set_group("moon", 0.18); set_group("sky", 0.4); WORLD_BG.default_value = 0.04
     set_group("gift", 1.25)
@@ -568,25 +578,23 @@ def s6():
     place_char(MK, mp, cam, rarm=(118, 18), larm=(118, 18), relb=125, lelb=125)
     face(JJ, "scared", 1); face(MK, "scared", 1)
     set_cam(cam, (CT[0] + 0.05, CT[1] + 0.4, 1.05), 38, roll=4)
-    place_arm(ARM_R, (0.36, -0.46, 0.1), (0.18, -0.15, -0.75), roll=-8)
-    place_arm(ARM_L, (-0.36, -0.46, 0.1), (-0.17, -0.17, -0.75), roll=10)
+    place_arm(ARM_R, (0.36, -0.46, 0.1), (0.17, -0.03, -0.75), roll=-8)
+    place_arm(ARM_L, (-0.36, -0.46, 0.1), (-0.16, -0.05, -0.75), roll=10)
     return cam
 
 @shot(7, "JUMPSCARE: gift right in front of the lens, lid bursting open, purple flash")
 def s7():
-    cam = (0.0, -2.3, 1.5)
+    cam = (0.0, -2.3, 1.05)               # she crouched in the dark; the gift is right in her face
     hide_char(JJ); hide_char(MK)
-    GIFT.location = (0.05, -1.0, 1.02); GIFT.rotation_euler = (R(-12), R(5), R(6))
-    LID.location = (0.04, 0.05, GS + 0.17); LID.rotation_euler = (R(-34), R(12), R(-5))
-    hide_tree(BURST, False); BURST.location = (0.05, -1.0, 1.02 + GS); BURST.rotation_euler = (R(-12), 0, 0); BURST.scale = (0.7, 0.7, 0.7)
+    GIFT.location = (0.05, -1.32, 0.0); GIFT.rotation_euler = (0, 0, R(6))
+    LID.location = (0.03, 0.06, GS + 0.24); LID.rotation_euler = (R(-36), R(14), R(-6))
+    hide_tree(BURST, False); BURST.location = (0.05, -1.32, GS); BURST.scale = (0.7, 0.7, 0.7)
     set_group("gift", 1.6)
-    FLASH_L.location = (0.05, -0.95, 1.02 + GS + 0.05); FLASH_L.data.energy = 140
-    SCARE_L.location = (-0.8, -1.9, 1.2); SCARE_L.data.energy = 70
+    FLASH_L.location = (0.05, -1.3, GS + 0.08); FLASH_L.data.energy = 160
+    SCARE_L.location = (-0.65, -1.95, 0.9); SCARE_L.data.energy = 60
     for g in ("tree", "room"): set_group(g, 0.2)
     set_group("fire", 0.25); set_group("lantern", 0.3)
-    set_cam(cam, (0.05, -1.0, 1.42), 35, roll=12)
-    place_arm(ARM_R, (0.42, -0.5, 0.1), (0.24, -0.12, -0.6), roll=-30)
-    place_arm(ARM_L, (-0.42, -0.5, 0.1), (-0.25, -0.14, -0.6), roll=30)
+    set_cam(cam, (0.05, -1.3, 0.56), 35, roll=12)
     return cam
 
 @shot(8, "payoff: open box with a snow globe of a tiny house, warm light, JJ and Mikey happy")
@@ -600,11 +608,12 @@ def s8():
     place_char(JJ, jp, cam, z=-0.33, rarm=(150, -30), relb=20, larm=(20, 10), lelb=30, head=(-2, 0, 6), **kneel)
     place_char(MK, mp, cam, z=-0.33, rarm=(75, 12), relb=95, larm=(10, 8), lelb=20, head=(-2, 0, -6), **kneel)
     face(JJ, "joy", 1); face(MK, "joy", 1)
-    hide_tree(GLOBE, False); GLOBE.parent = CAM; GLOBE.matrix_parent_inverse = Matrix.Identity(4)
+    if not MOCK: pkey(JJ.P["Lip"], 1, scale=(1.7, 1, 1.9))
+    hide_tree(GLOBE, False); GLOBE.scale = (0.85, 0.85, 0.85); GLOBE.parent = CAM; GLOBE.matrix_parent_inverse = Matrix.Identity(4)
     GLOBE.location = (0.13, -0.15, -0.88); GLOBE.rotation_euler = (R(-80), 0, R(-8))
-    set_cam(cam, (0.0, 0.95, 1.09), 35, fstop=4.0, focus=2.8)
+    set_cam(cam, (0.0, 0.95, 1.09), 35, fstop=8.0, focus=2.4)
     place_arm(ARM_R, (0.36, -0.5, 0.12), (0.15, -0.24, -0.85), roll=0)
-    set_key((0, 1.5, 1.4), (0.2, -1.0, 1.9), 110, size=2.2)
+    set_key((0, 1.5, 1.4), (1.3, 0.1, 2.6), 150, size=2.2)
     return cam
 
 # ---------------- framing check (skill: head top y <= 0.92, face >= 70% in frame, face angle <= 45 deg) ----------------
