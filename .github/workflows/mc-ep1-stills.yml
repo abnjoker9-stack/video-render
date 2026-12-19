@@ -39,7 +39,7 @@ jobs:
       - name: render
         run: |
           mkdir -p out
-          ./blender/blender -b -P scene_ep1.py -- --shots ${{ matrix.shot }} --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out $PWD/out 2>&1 | tee out/log_${{ matrix.shot }}.txt | grep -E "FRAMING|STILL_TIME|BLOOM|Error|rror|SCENE_DONE|Traceback|line [0-9]|missing" | head -120
+          ./blender/blender -b -P scene_ep1.py -- --shots ${{ matrix.shot }} --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out $PWD/out 2>&1 | tee out/log_${{ matrix.shot }}.txt | grep -E "FRAMING|STILL_TIME|BLOOM|SOLVE|IDEA|SCARE|POVHAND|LIP_BONE|HANDFILL|n/a|Error|rror|SCENE_DONE|Traceback|line [0-9]|missing" | head -120
           ls out
       - uses: actions/upload-artifact@v4
         if: always()
