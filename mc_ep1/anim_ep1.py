@@ -13,7 +13,7 @@ NF = 1440
 r.resolution_x = 1920; r.resolution_y = 1080; r.resolution_percentage = RES
 r.image_settings.file_format = "JPEG"; r.image_settings.quality = 95 if FINAL else 90
 e.taa_render_samples = SAMPLES
-for a_, v_ in (("volumetric_samples", 48 if FINAL else 16), ("volumetric_tile_size", "4" if FINAL else "8")):
+for a_, v_ in (("volumetric_samples", 32 if FINAL else 16), ("volumetric_tile_size", "8")):
     try: setattr(e, a_, v_)
     except Exception: pass
 # speed (bench: same look, ~2x faster): shadows only on the key lights, no AO, cheaper shadow rays
@@ -70,7 +70,7 @@ for sg in (-1, 1):
     b_ = box("g2_bow", (sg*0.08, 0, h2 + 0.13), (0.16, 0.06, 0.09), rib_m, G2); b_.rotation_euler = (0, R(-sg*22), 0)
 g2tag = empty("g2_tag", (0.07, -s2/2 - 0.03, h2 - 0.1), G2); g2tag.rotation_euler = (R(6), 0, R(-8))
 box("g2_tagcard", (0, 0, 0), (0.27, 0.012, 0.18), tag_m, g2tag)
-turt_g = emat("turtle_sym", "3bd16f", 2.6, "gift2"); turt_d = flat_mat("turtle_dk", srgb("135a2a"))
+turt_g = emat("turtle_sym", "2fbf4f", 0.9, "gift2"); turt_d = flat_mat("turtle_dk", srgb("0e4a1e"))
 box("g2_sym", (0, -0.008, 0), (0.11, 0.006, 0.11), turt_g, g2tag)
 for dx, dz in ((-0.022, 0.022), (0.022, -0.022), (0.022, 0.022), (-0.022, -0.022)):
     if (dx > 0) == (dz > 0): box("g2_shell", (dx, -0.012, dz), (0.03, 0.004, 0.03), turt_d, g2tag)
@@ -84,7 +84,7 @@ G2_POS = (2.0, 0.95)
 
 EXPR.update({
     "scream": ((1.4, 1.25), 0.55, (-0.6, 0), 0.0, (2.8, 1.45, 0.4), (0.06, 0), 0),
-    "stare":  ((1.45, 1.28), 0.62, (-0.7, 0), -0.1, (0.7, 1.0, 0.05), (0.06, 0), 0),
+    "stare":  ((1.25, 1.1), 0.55, (-0.5, 0), 0.0, (0.6, 1.0, 0.05), (0.04, 0), 0),
     "think":  ((1.0, 1.0), 0.9, (0.38, 10), 0.12, (0.6, 1.2, 0.0), (-0.008, 16), 0),
     "relief": ((1.0, 1.0), 1.0, (0.0, 0), 0.0, (1.1, 0.8, 0.15), (0.03, -12), 0),
     "sneeze": ((1.0, 1.0), 1.0, (0.55, 0), 0.3, (1.3, 1.1, 0.2), (0.045, -16), 0),
@@ -475,9 +475,10 @@ def s19(f, lf, I):
     cam = (0.3, -2.4, 0.95)
     Pz(JJ, 1, (JJT[0], JJT[1], 0), yaw_to(JJT, (GIFT.location.x, GIFT.location.y)) + 12, head=(22, 0, 0), lean=8, rarm=(20, 15), larm=(20, 15), relb=40, lelb=40)
     face(JJ, "stare", 1); look(JJ, 1, 0.1, 0.0)
+    Pz(MK, 1, (MKT[0], MKT[1], 0), yaw_to(MKT, (GIFT.location.x, GIFT.location.y)), head=(22, 0, 0), lean=8, rarm=(10, 8), larm=(10, 8), relb=20, lelb=20); face(MK, "stare", 1)
     hc = Vector(head_c(JJT, dz=1.68))
     pov_at(f, cam, (JJT[0], JJT[1], 1.86), lerp(27, 30, seg(lf, 0, 39)), fstop=2.8, focus=(hc - Vector(cam)).length)
-    set_key(tuple(hc), (0.4, -1.9, 0.5), 110, col="ffb060")
+    set_key(tuple(hc), (0.5, -2.0, 0.7), 55, col="ffc080")
     lantern_at((0.6, -2.55, 0.0))
     I["faces"] = [JJ]; I["noblink"] = [JJ, MK]
 
@@ -487,12 +488,13 @@ def s20(f, lf, I):
     cam = (0.05, -2.4, 0.95)
     Pz(MK, 1, (MKT[0], MKT[1], 0), yaw_to(MKT, (GIFT.location.x, GIFT.location.y)) - 12, head=(22, 0, 0), lean=8, rarm=(20, 15), larm=(20, 15), relb=40, lelb=40)
     face(MK, "stare", 1); look(MK, 1, 0.1, 0)
+    Pz(JJ, 1, (JJT[0], JJT[1], 0), yaw_to(JJT, (GIFT.location.x, GIFT.location.y)), head=(22, 0, 0), lean=8, rarm=(10, 8), larm=(10, 8), relb=20, lelb=20); face(JJ, "stare", 1)
     if 18 <= lf <= 42 and not MOCK:
         tw = 0.18 + 0.16*math.sin(lf*2.6)
         for s_ in ("R", "L"): MK.P[f"{s_}_Upper_Eyelid"].location.x = tw
     hc = Vector(head_c(MKT, dz=1.68))
     pov_at(f, cam, (MKT[0], MKT[1], 1.86), lerp(27, 31, seg(lf, 0, 55)), fstop=2.8, focus=(hc - Vector(cam)).length)
-    set_key(tuple(hc), (0.0, -1.9, 0.5), 110, col="ffb060")
+    set_key(tuple(hc), (-0.1, -2.0, 0.7), 55, col="ffc080")
     lantern_at((0.6, -2.55, 0.0))
     I["faces"] = [MK]; I["noblink"] = [JJ, MK]
 
@@ -626,7 +628,7 @@ def s27(f, lf, I):
     charp(MK, lf, mp, yaw_to(mp, cam), keys, z=-0.33)
     face(MK, "scream" if lf >= 2 else "shock", 1)
     k = max(0, lf - 2)
-    pov_at(f, cam, (mp[0], mp[1], 1.47), 28 + 4*math.exp(-k/3.0)*(1 if lf >= 2 else 0), roll=10 if lf >= 2 else 0, shake=2.0*math.exp(-k/4.0) + 0.2, fstop=4.0, focus=1.2)
+    pov_at(f, cam, (mp[0], mp[1], 1.47), 28 + 4*math.exp(-k/3.0)*(1 if lf >= 2 else 0), roll=10 if lf >= 2 else 0, shake=2.0*math.exp(-k/4.0) + 0.2, fstop=5.6, focus=(Vector(head_c(mp, z=-0.33)) - Vector(cam)).length)
     set_key(head_c(mp, z=-0.33), (0.6, -2.4, 1.0), 70, col="d6c2ff")
     I["faces"] = [MK]; I["noblink"] = [MK]; I["caption_clear"] = True; I["mblur"] = 2 <= lf <= 7
 
