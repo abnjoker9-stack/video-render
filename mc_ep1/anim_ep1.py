@@ -16,6 +16,13 @@ e.taa_render_samples = SAMPLES
 for a_, v_ in (("volumetric_samples", 48 if FINAL else 16), ("volumetric_tile_size", "4" if FINAL else "8")):
     try: setattr(e, a_, v_)
     except Exception: pass
+# speed (bench: same look, ~2x faster): shadows only on the key lights, no AO, cheaper shadow rays
+_KEEP = {MOON.name, BEAM.name, KEY.name, GIFT_L.name, SCARE_L.name}
+for _o in sc.objects:
+    if _o.type == "LIGHT" and _o.name not in _KEEP: _o.data.use_shadow = False
+for a_, v_ in (("use_gtao", False), ("shadow_ray_count", 1), ("shadow_step_count", 4)):
+    try: setattr(e, a_, v_)
+    except Exception: pass
 try: e.motion_blur_steps = 1
 except Exception: pass
 r.motion_blur_shutter = 0.7
@@ -802,10 +809,25 @@ if CHECK:
 # ---------------- render this job's frames (interleaved for balance; black frames are added at assembly) ----------------
 mine = [f for f in range(F0, F1 + 1) if (f - 1) % NJOBS == JOB and not INFO[f]["black"]]
 print(f"JOB {JOB}/{NJOBS}: {len(mine)} frames", flush=True)
+DEBUG = "--debug" in argv
+def dbg(tag):
+    if not DEBUG: return
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    for c in CHARS:
+        ev = c.root.evaluated_get(dg); hv = c.arm.evaluated_get(dg)
+        hw = (hv.matrix_world @ hv.pose.bones["head"].matrix).translation if not MOCK else None
+        print(f"DBG {tag} {c.name}: root={tuple(round(v, 3) for v in c.root.location)} root_ev={tuple(round(v, 3) for v in ev.matrix_world.translation)} head_ev={tuple(round(v, 3) for v in hw) if hw else None} "
+              f"rootanim={bool(c.root.animation_data)} armanim={bool(c.arm.animation_data and c.arm.animation_data.action)} armloc={tuple(round(v, 3) for v in c.arm.location)} armscale={tuple(round(v, 3) for v in c.arm.scale)}", flush=True)
+    cv = CAM.evaluated_get(dg)
+    print(f"DBG {tag} CAM loc={tuple(round(v, 3) for v in CAM.location)} ev={tuple(round(v, 3) for v in cv.matrix_world.translation)} q={tuple(round(v, 3) for v in cv.matrix_world.to_quaternion())} lens={cd.lens:.1f}", flush=True)
 for i, f in enumerate(mine):
-    sc.frame_set(f); I = apply(f)
+    if DEBUG:
+        I = apply(f); dbg(f"pre-frameset f{f}")
+        sc.frame_set(f); dbg(f"after-frameset f{f}")
+    sc.frame_set(f); I = apply(f); dbg(f"after-apply f{f}")
     r.use_motion_blur = bool(I["mblur"])
     r.filepath = os.path.join(OUT, f"{f:04d}.jpg"); t = time.time()
     bpy.ops.render.render(write_still=True)
+    dbg(f"after-render f{f}")
     print(f"FRAME {f} ({SHOT_OF[f][0]}) {i + 1}/{len(mine)} sec={time.time() - t:.1f} mb={int(I['mblur'])}", flush=True)
 print("ANIM_DONE")
