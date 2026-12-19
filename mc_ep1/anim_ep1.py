@@ -272,13 +272,13 @@ def s08(f, lf, I):
 # ---- 09 JJ shock -> thinking
 @S("09", 36, "JJ close-up: shock, then thinking")
 def s09(f, lf, I):
-    hide_char(MK); cam = (0.85, -2.45, 1.6)
+    hide_char(MK); cam = (0.55, -2.9, 1.6)
     keys = [(0, dict(**SHOCKA, lean=-6)), (14, dict(rarm=(10, 6), larm=(40, 20), relb=20, lelb=110, head=(4, 0, -6)))]
     charp(JJ, lf, JJS, yaw_to(JJS, cam), keys)
     face(JJ, "shock" if lf < 13 else "think", 1)
     if lf >= 13: look(JJ, 1, 0.0, -0.25)
     hc = Vector(head_c(JJS))
-    pov_at(f, cam, (JJS[0], JJS[1], 1.6), 52, fstop=2.4, focus=(hc - Vector(cam)).length, shake=0.6 if lf < 8 else 0.1)
+    pov_at(f, cam, (JJS[0], JJS[1], 1.66), 36, fstop=2.4, focus=(hc - Vector(cam)).length, shake=0.6 if lf < 8 else 0.1)
     set_key(tuple(hc), (0.2, -2.2, 2.2), 70)
     I["faces"] = [JJ]; I["blink"] = {JJ: [24]}
 
@@ -286,7 +286,7 @@ def s09(f, lf, I):
 IDEA = {}
 @S("10", 72, "JJ's idea: bulb, fist by his eye ('watch it'), then points at the gift")
 def s10(f, lf, I):
-    hide_char(MK); cam = (0.95, -2.35, 1.55)
+    hide_char(MK); cam = (0.5, -2.95, 1.55)
     yaw = yaw_to(JJS, cam); hd = (-4, 0, -4)
     if not IDEA and not MOCK:
         Pz(JJ, 1, (JJS[0], JJS[1], 0), yaw, head=hd); face(JJ, "idea", 1)
@@ -310,7 +310,7 @@ def s10(f, lf, I):
         hide_tree(BULB, False); BULB.location = IDEA["bulb"]
         k = 0.85*(0.3 if lf == 4 else (1.18 if lf in (5, 6) else 1.0)); BULB.scale = (k, k, k)
     hc = Vector(head_c(JJS))
-    pov_at(f, cam, (JJS[0] + 0.05, JJS[1], 1.72), lerp(40, 46, seg(lf, 0, 71)), fstop=2.8, focus=(hc - Vector(cam)).length)
+    pov_at(f, cam, (JJS[0] + 0.05, JJS[1], 1.8), lerp(33, 37, seg(lf, 0, 71)), fstop=2.8, focus=(hc - Vector(cam)).length)
     set_key(tuple(hc), (0.4, -2.0, 2.1), 75)
     I["faces"] = [JJ]; I["caption_clear"] = True; I["blink"] = {JJ: [30]}
 
@@ -340,7 +340,7 @@ def s12(f, lf, I):
     keys = [(0, dict(head=(10, 0, 0))), (6, dict(**SHOCKA, lean=-10, rleg=20, lleg=-10)), (14, dict(**SHOCKA, lean=-6))]
     charp(MK, lf, loc, yaw_to(MKS, (0.2, -2.6)) + 15, keys, z=z)
     face(MK, "shock" if lf < 4 else "scream", 1)
-    pov_at(f, (0.2, -2.6, 1.6), (-1.6, 1.15, 0.75), 28, shake=0.6 if lf < 12 else 0.25)
+    pov_at(f, (0.2, -2.6, 1.6), (-1.6, 1.15, 0.88), 28, shake=0.6 if lf < 12 else 0.25)
     arm_to_screen(ARM_R, AR, 0.8 + tremor(f, 0.01), 0.14 + tremor(f, 0.008), 0.75, roll=12)
     I["faces"] = []
 
@@ -358,23 +358,23 @@ def s13(f, lf, I):
 # ---- 14 JJ + Mikey huddle, last pop
 @S("14", 48, "JJ and Mikey huddle, trembling; the last lights and the star pop")
 def s14(f, lf, I):
-    cam = (0.0, -2.5, 1.6); jp, mp = (1.75, -1.1), (1.2, -0.95)
+    cam = (-0.15, -2.75, 1.6); jp, mp = (2.2, -1.3), (1.7, -1.15)
     tr = 0.006*math.sin(f*2.9)
     Pz(JJ, 1, (jp[0] + tr, jp[1], 0), yaw_to(jp, cam) - 8, rarm=(60, -20), relb=60, larm=(30, 10), lelb=40, head=(-4, 6, 6), lean=-4)
     Pz(MK, 1, (mp[0] - tr, mp[1], 0), yaw_to(mp, cam) + 10, **FISTS, head=(-2, -8, -8), lean=-4)
     face(JJ, "scared", 1); face(MK, "scared" if not (16 <= lf <= 28) else "cry", 1)
-    pov_at(f, cam, (1.47, -1.02, 1.62), 40, shake=0.3, fstop=4.0, focus=2.0)
-    set_key((1.47, -1.02, 1.7), (0.6, -2.0, 2.2), 55)
+    pov_at(f, cam, (1.95, -1.22, 1.74), 38, shake=0.3, fstop=4.0, focus=2.6)
+    set_key((1.95, -1.22, 1.7), (0.9, -2.2, 2.2), 55)
     I["faces"] = [JJ, MK]; I["blink"] = {JJ: [8], MK: [38]}
 
 # ---- 15 power cut
 @S("15", 48, "POWER OUT: fire, lanterns, everything dies; only the purple glow; her shaking hands")
 def s15(f, lf, I):
-    jp, mp = (1.75, -1.1), (1.2, -0.95)
+    jp, mp = (2.2, -1.3), (1.7, -1.15)
     Pz(JJ, 1, (jp[0], jp[1], 0), yaw_to(jp, (0.2, -2.6)), rarm=(70, 30), larm=(70, 30), relb=110, lelb=110, lean=-6)
     Pz(MK, 1, (mp[0], mp[1], 0), yaw_to(mp, (0.2, -2.6)), rarm=(118, 18), larm=(118, 18), relb=125, lelb=125)
     face(JJ, "scared", 1); face(MK, "scared", 1)
-    pov(f, (0.2, -2.6, 1.6), 14, -20, 30, roll=3, shake=0.5)
+    pov(f, (0.2, -2.6, 1.6), 9, -20, 30, roll=3, shake=0.5)
     arm_to_screen(ARM_R, (0.38, -0.55, 0.12), 0.8 + tremor(f, 0.012), 0.17 + tremor(f, 0.01), 0.9, roll=-9)
     arm_to_screen(ARM_L, (-0.38, -0.55, 0.12), 0.19 + tremor(f, 0.012, 2), 0.2 + tremor(f, 0.01, 3), 0.9, roll=11)
     I["faces"] = []; I["noblink"] = [JJ, MK]
@@ -382,12 +382,12 @@ def s15(f, lf, I):
 # ---- 16 darkness: glow steps closer, she crouches, then 1.2 s of black silence
 @S("16", 73, "DARK: she crouches; the glow blinks out and comes back closer; then 1.2 s black silence")
 def s16(f, lf, I):
-    jp, mp = (1.75, -1.1), (1.2, -0.95)
+    jp, mp = (2.2, -1.3), (1.7, -1.15)
     Pz(JJ, 1, (jp[0], jp[1], 0), yaw_to(jp, (0.2, -2.6)), rarm=(70, 30), larm=(70, 30), relb=110, lelb=110, lean=-6)
     Pz(MK, 1, (mp[0], mp[1], 0), yaw_to(mp, (0.2, -2.6)), rarm=(118, 18), larm=(118, 18), relb=125, lelb=125)
     face(JJ, "scared", 1); face(MK, "scared", 1)
     c = seg(lf, 2, 30)
-    pov(f, (0.2, -2.6, lerp(1.6, 0.95, c)), lerp(14, 4, c), lerp(-20, -24, c), lerp(30, 26, c), roll=3, shake=0.7)
+    pov(f, (0.2, -2.6, lerp(1.6, 0.95, c)), lerp(9, 4, c), lerp(-20, -24, c), lerp(30, 26, c), roll=3, shake=0.7)
     arm_to_screen(ARM_R, (0.38, -0.55, 0.12), 0.78 + tremor(f, 0.015), 0.18 + tremor(f, 0.012), 0.85, roll=-9)
     arm_to_screen(ARM_L, (-0.38, -0.55, 0.12), 0.22 + tremor(f, 0.015, 2), 0.2 + tremor(f, 0.012, 3), 0.85, roll=11)
     if lf >= 44: I["black"] = True
@@ -440,7 +440,7 @@ def s17(f, lf, I):
 # ---- 18 clever turn: she gestures, JJ + Mikey take both sides and stare
 @S("18", 48, "CLEVER TURN: her hand points at JJ, at Mikey, at the gift - they stand on both sides and stare")
 def s18(f, lf, I):
-    cam = (0.2, -3.3, 1.0)
+    cam = (0.2, -3.6, 1.05)
     st = lf >= 32
     for c, p, s_ in ((JJ, JJT, -1), (MK, MKT, 1)):
         yc = yaw_to(p, cam); yg = yaw_to(p, (GIFT.location.x, GIFT.location.y))
@@ -448,7 +448,7 @@ def s18(f, lf, I):
            rarm=(10, 8), larm=(10, 8), relb=20, lelb=20)
         face(c, "stare" if st else "curious", 1)
         if st: look(c, 1, 0.25, 0)
-    pov_at(f, cam, (0.1, -1.0, 0.95), 20, shake=0.15)
+    pov_at(f, cam, (0.1, -1.0, 1.05), 19, shake=0.15)
     # pointing hand: JJ -> Mikey -> gift
     bpy.context.view_layer.update()
     pts = [w2c(sc, CAM, Vector(head_c(JJT, dz=1.25))), w2c(sc, CAM, Vector(head_c(MKT, dz=1.25))), w2c(sc, CAM, Vector((GIFT.location.x, GIFT.location.y, 0.4)))]
@@ -466,7 +466,7 @@ def s19(f, lf, I):
     Pz(JJ, 1, (JJT[0], JJT[1], 0), yaw_to(JJT, (GIFT.location.x, GIFT.location.y)) + 12, head=(22, 0, 0), lean=8, **FISTS)
     face(JJ, "stare", 1); look(JJ, 1, 0.25, 0.05); brows(JJ, rdz=-0.01, rrot=10, ldz=-0.01, lrot=10)
     hc = Vector(head_c(JJT, dz=1.68))
-    pov_at(f, cam, (JJT[0], JJT[1], 1.68), lerp(40, 45, seg(lf, 0, 39)), fstop=2.8, focus=(hc - Vector(cam)).length)
+    pov_at(f, cam, (JJT[0], JJT[1], 1.72), lerp(27, 30, seg(lf, 0, 39)), fstop=2.8, focus=(hc - Vector(cam)).length)
     set_key(tuple(hc), (0.4, -1.6, 0.4), 55, col="ffb060")
     lantern_at((0.6, -2.55, 0.0))
     I["faces"] = [JJ]; I["noblink"] = [JJ, MK]
@@ -481,7 +481,7 @@ def s20(f, lf, I):
         tw = 0.18 + 0.16*math.sin(lf*2.6)
         for s_ in ("R", "L"): MK.P[f"{s_}_Upper_Eyelid"].location.x = tw
     hc = Vector(head_c(MKT, dz=1.68))
-    pov_at(f, cam, (MKT[0], MKT[1], 1.68), lerp(40, 48, seg(lf, 0, 55)), fstop=2.8, focus=(hc - Vector(cam)).length)
+    pov_at(f, cam, (MKT[0], MKT[1], 1.72), lerp(27, 31, seg(lf, 0, 55)), fstop=2.8, focus=(hc - Vector(cam)).length)
     set_key(tuple(hc), (0.0, -1.6, 0.4), 55, col="ffb060")
     lantern_at((0.6, -2.55, 0.0))
     I["faces"] = [MK]; I["noblink"] = [JJ, MK]
@@ -519,7 +519,7 @@ def s22(f, lf, I):
         Pz(c, 1, (p[0], p[1], -0.33), yaw_to(p, cam), rleg=0, lleg=0, rknee=92, lknee=92, head=(4, 0, 0), rarm=(20, 10), larm=(20, 10), relb=30, lelb=30)
         face(c, "joy" if happy else "curious", 1); look(c, 1, 0.2, 0)
     if happy and not MOCK: brows(JJ, rdz=0.012, rrot=0, ldz=0.012, lrot=0); show_smile(True)
-    pov_at(f, cam, (0.1, -0.85, 1.05), 30, fstop=16.0, focus=1.4)
+    pov_at(f, cam, (0.1, -0.85, 1.27), 30, fstop=16.0, focus=1.4)
     sh = 0.035*math.sin(lf*1.6) if 6 <= lf <= 22 else 0.0
     hide_tree(GLOBE, False); GLOBE.scale = (0.85, 0.85, 0.85); GLOBE.parent = CAM; GLOBE.matrix_parent_inverse = Matrix.Identity(4)
     GLOBE.location = (0.02 + sh, -0.13 + abs(sh)*0.5, -0.9); GLOBE.rotation_euler = (R(-80), 0, R(-8 + 300*sh))
@@ -547,7 +547,7 @@ def s23(f, lf, I):
         face(JJ, "joy", 1)
         if not MOCK: brows(JJ, rdz=0.012, rrot=0, ldz=0.012, lrot=0); show_smile(True)
     hc = Vector(head_c(JJT, z=-0.33))
-    pov_at(f, cam, (JJT[0], JJT[1], 1.33), 45, fstop=2.8, focus=(hc - Vector(cam)).length)
+    pov_at(f, cam, (JJT[0], JJT[1], 1.38), 34, fstop=2.8, focus=(hc - Vector(cam)).length)
     set_key(tuple(hc), (-0.4, -2.0, 2.0), 90)
     I["faces"] = [JJ]; I["noblink"] = [JJ]; I["blink"] = {JJ: [32]}
 
@@ -570,14 +570,14 @@ def s24(f, lf, I):
 def s25(f, lf, I):
     cam = (0.2, -2.65, 1.2)
     t = seg(lf, 2, 16)
-    for c, p in ((JJ, (0.58, -1.55)), (MK, (-0.18, -1.55))):
-        q = (p[0], lerp(p[1], -1.75, t))
-        Pz(c, 1, (q[0], q[1], -0.33), yaw_to(q, cam), rleg=0, lleg=0, rknee=92, lknee=92, lean=lerp(0, 18, t),
+    for c, p in ((JJ, (0.58, -1.35)), (MK, (-0.18, -1.35))):
+        q = (p[0], lerp(p[1], -1.5, t))
+        Pz(c, 1, (q[0], q[1], -0.33), yaw_to(q, cam), rleg=0, lleg=0, rknee=92, lknee=92, lean=lerp(0, 10, t),
            rarm=(lerp(20, 82, t), lerp(10, -18, t)), larm=(lerp(20, 82, t), lerp(10, -18, t)), relb=lerp(30, 40, t), lelb=lerp(30, 40, t), head=(lerp(0, 6, t), 0, 0))
         face(c, "joy", 1)
     if not MOCK: show_smile(True)
     bump = 0.04*math.sin(math.pi*clamp01((lf - 14)/10)) if 14 <= lf <= 24 else 0
-    pov_at(f, (cam[0], cam[1] - bump, cam[2]), (0.2, -1.2, 1.3), 22, roll=2*bump/0.04)
+    pov_at(f, (cam[0], cam[1] - bump, cam[2]), (0.2, -1.2, 1.42), 22, roll=2*bump/0.04)
     hide_tree(GLOBE, False); GLOBE.scale = (0.8, 0.8, 0.8); GLOBE.parent = CAM; GLOBE.matrix_parent_inverse = Matrix.Identity(4)
     GLOBE.location = (0.05, -0.3, -0.75); GLOBE.rotation_euler = (R(-75), 0, R(-6))
     arm_to_point(ARM_R, (0.62, -0.5, 0.0), (0.06, -0.36, -0.75), roll=-4)
@@ -587,7 +587,7 @@ def s25(f, lf, I):
 @S("26", 78, "TWIST: she blinks (4 black frames) - the globe is gone from her hand; whip to the tree: a new black gift with a green turtle tag")
 def s26(f, lf, I):
     cam = (0.2, -2.65, 1.2)
-    Pz(JJ, 1, (1.2, -2.2, -0.33), yaw_to((1.2, -2.2), cam), rleg=0, lleg=0, rknee=92, lknee=92); face(JJ, "joy", 1)
+    Pz(JJ, 1, (1.6, -2.4, -0.33), yaw_to((1.6, -2.4), cam), rleg=0, lleg=0, rknee=92, lknee=92); face(JJ, "joy", 1)
     Pz(MK, 1, (-0.4, -1.6, -0.33), yaw_to((-0.4, -1.6), cam), rleg=0, lleg=0, rknee=92, lknee=92); face(MK, "joy", 1)
     hy, hp = 2.0, -48.0
     gy, gp = yp_of(cam, (G2_POS[0], G2_POS[1], 0.32))
