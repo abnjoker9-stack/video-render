@@ -160,7 +160,7 @@ def punch(key, contrast, bright, bump=0.35):
     bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = bump; bp.inputs["Distance"].default_value = 0.02
     nt.links.new(t.outputs["Color"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
     b.inputs["Roughness"].default_value = 0.75
-punch("cobblestone.png_tile", 0.55, -0.10, 0.45); punch("stone_bricks.png_tile", 0.35, -0.06, 0.3)
+punch("cobblestone.png_tile", 0.45, -0.08, 0.45); punch("stone_bricks.png_tile", 0.35, -0.06, 0.3)
 light("POINT", (0, 3.62, 0.62), 150, "ff7a20", "fire", r=0.35)
 light("POINT", (0, 2.9, 0.45), 55, "ff8a30", "fire", r=0.6, shadow=False)
 # stockings + wreath + mantle lanterns/candles
@@ -371,7 +371,7 @@ for _L in (MOON, _spill, _f1, _f2):
 WC = Vector(((WX0 + WX1)/2, 4.15, (WZ0 + WZ1)/2))
 BEAM = light("SPOT", tuple(WC - MOON_DIR*3.4), 1100, "a8c0ff", "beam", r=0.08, rot=MOON_DIR.to_track_quat("-Z", "Y").to_euler())
 BEAM.data.spot_size = R(36); BEAM.data.spot_blend = 0.35
-try: BEAM.data.volume_factor = 2.2
+try: BEAM.data.volume_factor = 10.0
 except Exception as ex: print("volume_factor n/a", ex)
 SCARE_L = light("POINT", (0, 0, -20), 0, "ffb060", "scare", r=0.2)                            # her lantern in the jump scare
 FLASH_L = light("POINT", (0, 0, -20), 0, "b050ff", "flash", r=0.3)
@@ -597,7 +597,8 @@ setup_bloom()
 def yaw_face(p, cam): return yaw_to(p, cam)
 def reset():
     for g in ("fire", "tree", "lantern", "moon", "room", "gift", "outside", "sky", "globe", "fx", "beam", "handfill"): set_group(g, 1.0)
-    show_smile(False); TAG.location, TAG.rotation_euler = TAG_REST[0].copy(), TAG_REST[1].copy(); hide_tree(TAG_STR, False)
+    show_smile(False); TAG.parent = LID; TAG.matrix_parent_inverse = Matrix.Identity(4)
+    TAG.location, TAG.rotation_euler = TAG_REST[0].copy(), TAG_REST[1].copy(); hide_tree(TAG_STR, False)
     set_group("scare", 0); set_group("flash", 0); WORLD_BG.default_value = 0.35
     hide_tree(PUFF, True); hide_tree(BURST, True); hide_tree(BULB, True); hide_tree(GLOBE, True)
     hide_tree(COOKIE, False); hide_tree(COOKIE_F, True); COOKIE_F.location = (0, 0, -20)
@@ -691,7 +692,7 @@ def s5():
         bpy.context.view_layer.update()
         es, hs = w2c(sc, CAM, eye), w2c(sc, CAM, hd); d_ = (hd - eye)
         print(f"IDEA hand-eye: dist={d_.length:.3f} side={d_.dot(sd):.3f} up={d_.dot(up):.3f} fwd={d_.dot(fwd):.3f} | eye_scr=({es.x:.2f},{es.y:.2f}) hand_scr=({hs.x:.2f},{hs.y:.2f}) | Rhand->gift angle={math.degrees((rh - _arm_pts(JJ, 'R')[0]).angle(gp - _arm_pts(JJ, 'R')[0])):.1f}deg", flush=True)
-        BULB.location = hc + up*0.3 - sd*0.58                                   # bulb above his other (right) side, clear of the hand
+        BULB.location = hc + up*0.2 - sd*0.6; BULB.scale = (0.85, 0.85, 0.85)                                  # bulb above his other (right) side, clear of the hand
     else: BULB.location = (JJP[0] - 0.4, JJP[1] - 0.05, 2.1)
     hide_tree(BULB, False)
     if not MOCK: set_key(head_pt(JJ), (-0.5, -0.5, 2.1), 75); return cam
@@ -715,17 +716,18 @@ def s6():
     face(JJ, "scared", 1); face(MK, "scared", 1)
     set_cam(cam, (CT[0] + 0.05, CT[1] + 0.4, 1.05), 38, roll=4)
     set_group("beam", 0.45); set_group("handfill", 0.6)
-    arm_to_screen(ARM_R, (0.38, -0.55, 0.12), 0.80, 0.21, 0.82, roll=-9)   # both shaking hands raised low in front of her, tan hands lit softly
-    arm_to_screen(ARM_L, (-0.38, -0.55, 0.12), 0.17, 0.24, 0.82, roll=11)
+    arm_to_screen(ARM_R, (0.38, -0.55, 0.12), 0.81, 0.18, 0.92, roll=-9)   # both shaking hands raised low in front of her, tan hands lit softly
+    arm_to_screen(ARM_L, (-0.38, -0.55, 0.12), 0.17, 0.2, 0.92, roll=11)
     return cam
 
 @shot(7, "JUMPSCARE: gift right in front of the lens, lid bursting open, purple flash")
 def s7():
-    cam = (0.22, -2.66, 0.9)              # she is crouched; the gift sits ~1.4 m away (front face ~1.1 m), whole box in frame
+    cam = (0.2, -2.6, 0.9)                # she is crouched; the gift sits ~1.4 m away (front face ~1.1 m), whole box in frame
     hide_char(JJ); hide_char(MK)
     GIFT.location = (0.05, -1.32, 0.0); GIFT.rotation_euler = (0, 0, R(yaw_face((0.05, -1.32), cam) + 8))
-    LID.location = (-0.04, 0.05, GH + 0.36); LID.rotation_euler = (R(-24), R(16), R(-8))      # lid bursting upward
-    TAG.location = (0.34, -0.5, 0.16); TAG.rotation_euler = (R(35), R(-50), R(70)); hide_tree(TAG_STR, True)   # tag torn off, flying
+    LID.location = (-0.2, 0.02, GH + 0.42); LID.rotation_euler = (R(26), R(-16), R(12))       # lid bursting upward, top + bow tilted to her
+    TAG.parent = None; TAG.matrix_parent_inverse = Matrix.Identity(4)                              # tag torn off, flying toward her
+    TAG.location = (0.44, -1.62, 0.92); TAG.rotation_euler = (R(18), R(-32), R(22)); hide_tree(TAG_STR, True)
     hide_tree(BURST, False); BURST.location = (0.05, -1.32, GH); BURST.scale = (0.8, 0.8, 0.85)
     hide_tree(PUFF, False); PUFF.location = (0.05, -1.32, 0.0)
     set_group("gift", 1.5); set_group("beam", 0.5)
@@ -733,7 +735,7 @@ def s7():
     SCARE_L.location = (-0.55, -2.5, 1.0); SCARE_L.data.energy = 45                         # her lantern: warm key on the black box front
     for g in ("tree", "room"): set_group(g, 0.2)
     set_group("fire", 0.25); set_group("lantern", 0.3)
-    set_cam(cam, (0.05, -1.32, 0.62), 24, roll=12)
+    set_cam(cam, (0.05, -1.32, 0.5), 21, roll=12)
     _gc = Vector((0.05, -1.32, 0.33)); print(f"SCARE gift centre dist={(_gc - Vector(cam)).length:.2f} m, front face dist={(Vector((0.05, -1.62, 0.33)) - Vector(cam)).length:.2f} m", flush=True)
     return cam
 
@@ -757,7 +759,7 @@ def s8():
     hide_tree(GLOBE, False); GLOBE.scale = (0.85, 0.85, 0.85); GLOBE.parent = CAM; GLOBE.matrix_parent_inverse = Matrix.Identity(4)
     GLOBE.location = (0.02, -0.13, -0.9); GLOBE.rotation_euler = (R(-80), 0, R(-8))
     set_cam(cam, (0.0, 0.95, 1.09), 35, fstop=16.0, focus=1.4)                  # deep focus: her hand + globe and both faces read
-    arm_to_point(ARM_R, (0.36, -0.62, 0.1), (0.025, -0.19, -0.9), roll=-4)       # her tan hand under the globe base, holding it up
+    arm_to_point(ARM_R, (0.62, -0.5, 0.0), (0.03, -0.19, -0.9), roll=-4)       # her tan hand under the globe base, holding it up
     set_key((0, 1.5, 1.4), (1.3, 0.1, 2.6), 150, size=2.2)
     return cam
 
