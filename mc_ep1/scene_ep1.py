@@ -789,7 +789,7 @@ def framing(cam_loc):
     return rep
 
 os.makedirs(OUT, exist_ok=True)
-for n in SHOT_SEL:
+for n in ([] if globals().get("ANIM_MODE") else SHOT_SEL):
     desc, fn = SHOTS[n]
     reset(); cam = fn(); bpy.context.view_layer.update()
     for line in framing(cam): print(f"FRAMING shot{n} {line}", flush=True)
@@ -798,4 +798,4 @@ for n in SHOT_SEL:
     r.filepath = os.path.join(OUT, f"still_{n:02d}.png")
     t = time.time(); bpy.ops.render.render(write_still=True)
     print(f"STILL_TIME shot{n} sec={time.time()-t:.1f} :: {desc}", flush=True)
-print("SCENE_DONE")
+if not globals().get("ANIM_MODE"): print("SCENE_DONE")
