@@ -150,8 +150,8 @@ GLOWS.setdefault("fire", []).append((fire_tex_m.node_tree.nodes["Principled BSDF
 for x in (-0.2, 0.2):
     bpy.ops.mesh.primitive_plane_add(size=0.5, location=(x, 3.6, 0.65)); fp = bpy.context.object; fp.rotation_euler = (R(90), 0, 0)
     fp.data.materials.append(fire_tex_m); fp.visible_shadow = False
-light("POINT", (0, 3.35, 0.6), 260, "ff8a2a", "fire", r=0.4)
-light("POINT", (0, 2.6, 0.9), 90, "ff9a40", "fire", r=0.6, shadow=False)
+light("POINT", (0, 3.62, 0.62), 150, "ff7a20", "fire", r=0.35)
+light("POINT", (0, 2.9, 0.45), 55, "ff8a30", "fire", r=0.6, shadow=False)
 # stockings + wreath + mantle lanterns/candles
 stk_r = flat_mat("stk_r", srgb("c81e2e")); stk_w = flat_mat("stk_w", srgb("f2f2f2")); stk_g = flat_mat("stk_g", srgb("2e8a44"))
 for x, m_ in ((-0.75, stk_r), (0.0, stk_g), (0.75, stk_r)):
@@ -250,9 +250,9 @@ for z in range(2):
 
 # ---------------- the black gift ----------------
 PUR = "b347ff"
-blk_m = flat_mat("giftblack", srgb("0c0b10"), rough=0.35)
+blk_m = flat_mat("giftblack", srgb("050407"), rough=0.42)
 blk_m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.5
-rib_m = emat("purple_rib", PUR, 4.0, "gift")
+rib_m = emat("purple_rib", "8f2bff", 5.0, "gift")
 tag_m = flat_mat("tag", srgb("efe4cc")); sym_m = emat("tag_sym", "9b30ff", 2.0, "gift"); sym_in = flat_mat("tag_sym_in", srgb("2a1040"))
 str_m = flat_mat("string", srgb("c9b9a0"))
 GS = 0.6
@@ -276,20 +276,22 @@ box("tag_card", (0, 0, 0), (0.2, 0.012, 0.13), tag_m, TAG)
 box("tag_sym", (0, -0.008, 0), (0.075, 0.006, 0.075), sym_m, TAG)
 box("tag_sym_in", (0, -0.011, 0), (0.035, 0.004, 0.035), sym_in, TAG)
 box("tag_hole", (-0.075, -0.008, 0.035), (0.02, 0.004, 0.02), str_m, TAG)
-GIFT_HALO = sphere("gift_halo", (0, 0, 0.35), 0.75, halo_mat("gift_halo", PUR, 0.9, 3.0, "gift"))
-GIFT_HALO.parent = GIFT; GIFT_HALO.location = (0, 0, 0.35)
-GIFT_L = light("POINT", (0, 0, 0), 70, "a040ff", "gift", r=0.25)
-GIFT_L.parent = GIFT; GIFT_L.location = (0, -0.25, 0.85)
-GIFT_L2 = light("POINT", (0, 0, 0), 25, "a040ff", "gift", r=0.4, shadow=False)
-GIFT_L2.parent = GIFT; GIFT_L2.location = (0, -0.6, 0.25)
+GIFT_HALO = empty("gift_halo_none", (0, 0, 0), GIFT)
+GIFT_L = light("POINT", (0, 0, 0), 45, "9a3cff", "gift", r=0.2)
+GIFT_L.parent = GIFT; GIFT_L.location = (0, 0, 0.9)
+GIFT_L2 = light("POINT", (0, 0, 0), 22, "9a3cff", "gift", r=0.3, shadow=False)
+GIFT_L2.parent = GIFT; GIFT_L2.location = (0, -0.55, 0.12)
+for _L in (GIFT_L, GIFT_L2):
+    try: _L.data.use_custom_distance = True; _L.data.cutoff_distance = 1.7
+    except Exception as ex: print("cutoff n/a", ex)
 for o in GIFT.children_recursive:
     if o.type == "MESH" and o.name.startswith(("gb_", "gl_")): o.visible_shadow = True
 # purple puff / burst particles (static), toggled per shot
-puff_m = emat("puff", "c27bff", 3.0, "gift")
+puff_m = emat("puff", "a64dff", 4.0, "gift")
 PUFF = empty("puff", (0, 0, 0))
 rr4 = random.Random(21)
-for i in range(26):
-    a = rr4.uniform(0, 2*math.pi); d = rr4.uniform(0.38, 0.65); s = rr4.uniform(0.04, 0.1)
+for i in range(16):
+    a = rr4.uniform(0, 2*math.pi); d = rr4.uniform(0.36, 0.6); s = rr4.uniform(0.015, 0.032)
     o = box("puff_p", (0, 0, 0), (s, s, s), puff_m, PUFF); o.location = (d*math.cos(a), d*math.sin(a), rr4.uniform(0.02, 0.35)); o.rotation_euler = (a, a*0.5, 0)
     o.visible_shadow = False
 BURST = empty("burst", (0, 0, 0))
@@ -322,7 +324,7 @@ tbox("globe_base", (0, 0, 0.035), (0.2, 0.2, 0.07), "dark_oak_planks.png", GLOBE
 box("globe_snowbase", (0, 0, 0.078), (0.17, 0.17, 0.016), flat_mat("gsnow", srgb("f6f9ff")), GLOBE)
 box("globe_house", (0, 0, 0.115), (0.07, 0.06, 0.06), blockmat("spruce_planks.png_tile", os.path.join(T, "spruce_planks.png")), GLOBE)
 box("globe_roof", (0, 0, 0.153), (0.085, 0.075, 0.022), flat_mat("groof", srgb("f4f8ff")), GLOBE)
-box("globe_win", (0, -0.031, 0.115), (0.022, 0.004, 0.022), emat("gwin", "ffbe55", 6.0, "globe"), GLOBE)
+box("globe_win", (0, -0.031, 0.115), (0.022, 0.004, 0.022), emat("gwin", "ffbe55", 2.5, "globe"), GLOBE)
 box("globe_tree", (0.05, 0.03, 0.12), (0.03, 0.03, 0.07), flat_mat("gtree", srgb("2e7a3e")), GLOBE)
 glass = bpy.data.materials.new("glass"); glass.use_nodes = True
 gb = glass.node_tree.nodes["Principled BSDF"]; gb.inputs["Base Color"].default_value = (0.9, 0.95, 1, 1); gb.inputs["Roughness"].default_value = 0.05
@@ -330,12 +332,12 @@ gb.inputs["Alpha"].default_value = 0.16; gb.inputs["Specular IOR Level"].default
 try: glass.surface_render_method = "BLENDED"
 except Exception: pass
 GS_ = sphere("globe_glass", (0, 0, 0.14), 0.1, glass, 32); GS_.parent = GLOBE; GS_.location = (0, 0, 0.14)
-gfl = flat_mat("gflake", srgb("ffffff"), emit=1.5)
+gfl = flat_mat("gflake", srgb("ffffff"), emit=0.4)
 rr5 = random.Random(8)
 for i in range(30):
     a = rr5.uniform(0, 6.28); d = rr5.uniform(0, 0.08); o = box("globe_flake", (0, 0, 0), (0.008, 0.008, 0.008), gfl, GLOBE)
     o.location = (d*math.cos(a), d*math.sin(a), rr5.uniform(0.1, 0.22)); o.visible_shadow = False
-GLOBE_L = light("POINT", (0, 0, 0), 12, "ffc070", "globe", r=0.05, shadow=False); GLOBE_L.parent = GLOBE; GLOBE_L.location = (0, -0.12, 0.16)
+GLOBE_L = light("POINT", (0, 0, 0), 1.5, "ffc070", "globe", r=0.05, shadow=False); GLOBE_L.parent = GLOBE; GLOBE_L.location = (0, -0.3, 0.2)
 
 # ---------------- moonlight + ambience ----------------
 MOON = light("SUN", (0, 0, 10), 2.6, "a9c2ff", "moon", rot=Vector((0.32, -1.0, -0.62)).to_track_quat("-Z", "Y").to_euler())
@@ -345,6 +347,34 @@ light("POINT", (0.0, -2.5, 3.2), 35, "ffc890", "room", r=1.5, shadow=False)     
 light("POINT", (-2.0, 0.5, 2.6), 25, "9fb4ff", "room", r=1.5, shadow=False)                  # cool fill (silhouettes)
 SCARE_L = light("POINT", (0, 0, -20), 0, "ffb060", "scare", r=0.2)                            # her lantern in the jump scare
 FLASH_L = light("POINT", (0, 0, -20), 0, "b050ff", "flash", r=0.3)
+
+# soft volumetric haze in the room: light shafts from the window, glow around the gift and the fire
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, RH/2)); VOL = bpy.context.object; VOL.name = "room_haze"; VOL.scale = (7.9, 7.9, RH - 0.02)
+vm = bpy.data.materials.new("haze"); vm.use_nodes = True; vnt = vm.node_tree
+for x in list(vnt.nodes):
+    if x.type != "OUTPUT_MATERIAL": vnt.nodes.remove(x)
+pv_ = vnt.nodes.new("ShaderNodeVolumePrincipled"); pv_.inputs["Density"].default_value = 0.035; pv_.inputs["Anisotropy"].default_value = 0.35
+pv_.inputs["Color"].default_value = (1, 1, 1, 1)
+vnt.links.new(pv_.outputs[0], [x for x in vnt.nodes if x.type == "OUTPUT_MATERIAL"][0].inputs["Volume"])
+VOL.data.materials.append(vm); VOL.visible_shadow = False
+HAZE = pv_.inputs["Density"]
+# per-shot soft key light (motivated by fire / lantern) so faces read clearly
+bpy.ops.object.light_add(type="AREA"); KEY = bpy.context.object; KEY.data.shape = "DISK"; KEY.data.size = 1.6
+KEY.data.color = srgb("ffc994"); KEY.data.energy = 0
+try: KEY.data.volume_factor = 0.0
+except Exception: pass
+def set_key(target, frm=None, energy=0, col="ffc994", size=1.6):
+    if target is None: KEY.data.energy = 0; KEY.location = (0, 0, -30); return
+    KEY.location = frm; KEY.data.energy = energy; KEY.data.color = srgb(col); KEY.data.size = size
+    KEY.rotation_mode = "QUATERNION"; KEY.rotation_quaternion = (Vector(target) - Vector(frm)).to_track_quat("-Z", "Y")
+def brows(c, rdz=0.0, rrot=None, ldz=0.0, lrot=None):
+    """asymmetric brow tweak on top of face(): R/L = character's right/left"""
+    if MOCK: return
+    for sd, dz, rot in (("R", rdz, rrot), ("L", ldz, lrot)):
+        b = c.brow[sd]; b.location.z += dz
+        if rot is not None: b.rotation_euler.y = R(rot)
+def head_pt(c, z=1.72):
+    t = c.root.location; return (t[0], t[1], t[2] + z)
 
 # ---------------- characters ----------------
 JJ = Char("JJ", os.path.join(A, "jj_skin_noeyes.png"), iris=srgb("2f9fe0"), sclera=srgb("f4f4ff"), eye_h=2.0, eye_dy=0.5, brow="3b2119", pup=(0.8, 0.62), lipb=(0.55, 0.6), mouth=srgb("6b3a2e"))
@@ -370,11 +400,11 @@ bone_attach(MK, "L_Arm_Bottom", COOKIE, (0, -0.08, 0.02))
 # ---------------- camera + POV arms ----------------
 cd = bpy.data.cameras.new("pov"); cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36; cd.clip_start = 0.03; cd.clip_end = 300
 CAM = bpy.data.objects.new("pov", cd); sc.collection.objects.link(CAM); sc.camera = CAM
-sleeve_m = flat_mat("sleeve", srgb("16161a"), rough=0.7); cuff_m = flat_mat("cuff", srgb("8a2be2")); patch_m = flat_mat("patch", srgb("9b3cf0"))
+sleeve_m = flat_mat("sleeve", srgb("1d1d23"), rough=0.45); sleeve_m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.5; cuff_m = flat_mat("cuff", srgb("8a2be2")); patch_m = flat_mat("patch", srgb("9b3cf0"))
 patch_in = flat_mat("patch_in", srgb("2a1040")); skin_m = flat_mat("hand", srgb("d9b48a"))
 def pov_arm(name):
     g = empty(name, (0, 0, 0)); g.parent = CAM
-    L = 0.75; W = 0.13          # arm drawn in camera space: its local -Z runs from the shoulder to the hand
+    L = 0.75; W = 0.11          # arm drawn in camera space: its local -Z runs from the shoulder to the hand
     box(name + "_sleeve", (0, 0, -L/2), (W, W, L), sleeve_m, g)
     box(name + "_seam", (0, 0, -L*0.35), (W + 0.004, W + 0.004, 0.012), flat_mat("seam", srgb("2a2a30")), g)
     box(name + "_patch", (0, W/2 + 0.002, -L*0.45), (0.055, 0.004, 0.055), patch_m, g)
@@ -413,7 +443,8 @@ for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
     try: r.engine = eng; break
     except Exception: pass
 e = sc.eevee; e.taa_render_samples = SAMPLES
-for a, v in (("use_shadows", True), ("use_raytracing", False), ("shadow_ray_count", 2), ("shadow_step_count", 8), ("use_gtao", True)):
+for a, v in (("use_shadows", True), ("use_raytracing", False), ("shadow_ray_count", 2), ("shadow_step_count", 8), ("use_gtao", True),
+             ("use_volumetric_shadows", True), ("volumetric_tile_size", "4"), ("volumetric_samples", 48), ("volumetric_end", 30.0), ("volumetric_light_clamp", 0.0)):
     try: setattr(e, a, v)
     except Exception: pass
 # bloom via compositor glare (Blender 5 node-group compositor); the halo spheres still glow if this fails
@@ -426,7 +457,7 @@ def setup_bloom():
         if hasattr(gl, "glare_type"):
             gl.glare_type = "BLOOM" if "BLOOM" in [i.identifier for i in gl.bl_rna.properties["glare_type"].enum_items] else "FOG_GLOW"
         elif "Type" in gl.inputs: gl.inputs["Type"].default_value = "Bloom"
-        for nm, val in (("Threshold", 0.85), ("Strength", 0.55), ("Size", 0.6), ("Saturation", 1.0)):
+        for nm, val in (("Threshold", 1.0), ("Strength", 0.35), ("Size", 0.55), ("Saturation", 1.0)):
             if nm in gl.inputs:
                 try: gl.inputs[nm].default_value = val
                 except Exception: pass
@@ -449,12 +480,11 @@ def reset():
     GIFT.parent = None; GIFT.location = (0, 0.6, 0); GIFT.rotation_euler = (0, 0, 0); GIFT.scale = (1, 1, 1)
     LID.parent = GIFT; LID.matrix_parent_inverse = Matrix.Identity(4)
     LID.location = (0, 0, GS); LID.rotation_euler = (0, 0, 0); hide_tree(GIFT, False); hide_tree(LID, False)
-    GLOBE.parent = None; GLOBE.location = (0, 0, -20)
-    GIFT_HALO.scale = (1, 1, 1)
+    GLOBE.parent = None; GLOBE.location = (0, 0, -20); BURST.scale = (1, 1, 1)
     place_arm(ARM_R, None, None); place_arm(ARM_L, None, None)
+    set_key(None)
+    for _L in (GIFT_L, GIFT_L2): _L.data.cutoff_distance = 1.7
     for c in CHARS:
-        hide_tree(c.root, False)
-        if not MOCK: c.root.hide_render = False
         face(c, "neutral", 1); look(c, 1); eyes(c, 1, False)
     SCARE_L.location = (0, 0, -20); FLASH_L.location = (0, 0, -20)
 def place_char(c, p, cam, z=0.0, yaw_off=0.0, **kw):
@@ -476,26 +506,28 @@ def s1():
     hide_char(JJ); hide_char(MK)
     gift_at(0.0, 0.55, cam, yaw_off=-8)
     hide_tree(PUFF, False); PUFF.location = GIFT.location
-    set_cam(cam, (0.0, 0.7, 0.5), 40)
-    place_arm(ARM_R, (0.2, -0.36, 0.05), (0.06, -0.12, -0.75), roll=6)
+    set_cam(cam, (0.0, 0.75, 0.55), 40, roll=-3, fstop=4.0, focus=3.3)
+    place_arm(ARM_R, (0.3, -0.42, 0.12), (0.08, -0.13, -0.8), roll=8)
     return cam
 
 @shot(2, "JJ by the tree, 'Huh?', surprised, looking into the lens")
 def s2():
     cam = (0.2, -1.5, 1.6)
     gift_at(0.0, 0.55, cam); hide_char(MK)
-    place_char(JJ, JJP, cam, rarm=(32, 38), larm=(32, 38), relb=70, lelb=70, head=(-4, 0, 9))
-    face(JJ, "huh", 1)
-    set_cam(cam, (JJP[0], JJP[1], 1.52), 50)
+    place_char(JJ, JJP, cam, rarm=(30, 34), larm=(30, 34), relb=75, lelb=75, head=(-4, 0, 10))
+    face(JJ, "huh", 1); brows(JJ, rdz=-0.012, rrot=12, ldz=0.03, lrot=-14)
+    set_cam(cam, (JJP[0], JJP[1], 1.5), 50, fstop=2.2, focus=(Vector(head_pt(JJ)) - Vector(cam)).length)
+    set_key(head_pt(JJ), (-0.6, -0.6, 2.1), 70)
     return cam
 
 @shot(3, "Mikey with a cookie pointing at the lens")
 def s3():
     cam = (-0.15, -1.3, 1.6)
     gift_at(0.0, 0.55, cam); hide_char(JJ)
-    place_char(MK, MKP, cam, rarm=(80, 14), relb=4, larm=(58, 8), lelb=75, head=(-3, 0, -5), lean=4)
-    face(MK, "curious", 1)
-    set_cam(cam, (MKP[0], MKP[1], 1.45), 45)
+    place_char(MK, MKP, cam, yaw_off=22, rarm=(84, 18), relb=6, larm=(58, 8), lelb=75, head=(-3, -22, -6), lean=4)
+    face(MK, "curious", 1); brows(MK, ldz=0.02, lrot=-10)
+    set_cam(cam, (MKP[0], MKP[1], 1.45), 45, fstop=2.2, focus=(Vector(head_pt(MK)) - Vector(cam)).length)
+    set_key(head_pt(MK), (0.6, -0.4, 2.1), 70)
     return cam
 
 @shot(4, "after the whip pan: gift one block closer (wide), Mikey drops his cookie")
@@ -506,67 +538,73 @@ def s4():
     place_char(MK, MKP, cam, rarm=(70, 60), relb=50, larm=(62, 30), lelb=20, lean=-6)
     face(JJ, "shock", 1); face(MK, "shock", 1)
     hide_tree(COOKIE, True); hide_tree(COOKIE_F, False)
-    COOKIE_F.location = (MKP[0] + 0.45, MKP[1] - 0.3, 0.55); COOKIE_F.rotation_euler = (R(40), R(30), R(20))
-    set_cam(cam, (0.0, 0.6, 0.95), 35)
+    COOKIE_F.location = (MKP[0] + 0.4, MKP[1] - 0.35, 0.62); COOKIE_F.rotation_euler = (R(40), R(30), R(20))
+    set_cam(cam, (0.0, 0.6, 1.02), 30, fstop=5.6, focus=4.6)
+    set_key((0, 1.7, 1.6), (0.0, -2.2, 2.6), 90, size=2.5)
     return cam
 POSES_SHOCK = dict(rarm=(70, 65), larm=(70, 65), relb=50, lelb=50, lean=-8)
 
 @shot(5, "JJ idea face, pointing at his eyes (bulb)")
 def s5():
-    cam = (0.55, -0.85, 1.6)
+    cam = (0.5, -1.15, 1.6)
     gift_at(0.0, -0.45, cam); hide_char(MK)
-    place_char(JJ, JJP, cam, rarm=(118, 32), relb=108, larm=(8, 6), head=(-4, 0, 0))
-    face(JJ, "idea", 1)
-    hide_tree(BULB, False); BULB.location = (JJP[0] - 0.42, JJP[1] - 0.1, 2.2)
-    set_cam(cam, (JJP[0], JJP[1], 1.66), 40)
+    place_char(JJ, JJP, cam, rarm=(100, 45), relb=118, larm=(8, 6), head=(-4, 0, -4))
+    face(JJ, "idea", 1); brows(JJ, ldz=0.028, lrot=-12, rdz=0.0, rrot=10)
+    hide_tree(BULB, False); BULB.location = (JJP[0] + 0.5, JJP[1] - 0.05, 1.98)
+    set_cam(cam, (JJP[0] + 0.12, JJP[1], 1.68), 45, fstop=2.2, focus=(Vector(head_pt(JJ)) - Vector(cam)).length)
+    set_key(head_pt(JJ), (-0.5, -0.5, 2.1), 75)
     return cam
 
 @shot(6, "power out: only the purple glow + faint silhouettes, her shaking hands")
 def s6():
-    cam = (0.0, -2.9, 1.6)
-    gift_at(0.15, -1.05, cam, yaw_off=-5)
+    cam = (-0.3, -2.0, 1.6)
+    GIFT.location = (CT[0], CT[1] - 0.15, 0.51); GIFT.rotation_euler = (0, 0, R(yaw_face((CT[0], CT[1]), cam) - 6))
     for g in ("fire", "tree", "lantern", "room", "outside", "fx"): set_group(g, 0.0)
-    set_group("fire", 0.04); set_group("moon", 0.12); set_group("sky", 0.35); WORLD_BG.default_value = 0.05
-    set_group("gift", 1.3)
-    place_char(JJ, (1.25, 0.9), cam, rarm=(70, 30), larm=(70, 30), relb=110, lelb=110, lean=-6)
-    place_char(MK, (-1.2, 1.0), cam, rarm=(118, 18), larm=(118, 18), relb=125, lelb=125)
+    set_group("fire", 0.03); set_group("moon", 0.18); set_group("sky", 0.4); WORLD_BG.default_value = 0.04
+    set_group("gift", 1.25)
+    for _L in (GIFT_L, GIFT_L2): _L.data.cutoff_distance = 5.0
+    jp = (-1.05, 2.55); mp = (-2.75, 2.65)
+    place_char(JJ, jp, cam, rarm=(70, 30), larm=(70, 30), relb=110, lelb=110, lean=-6)
+    place_char(MK, mp, cam, rarm=(118, 18), larm=(118, 18), relb=125, lelb=125)
     face(JJ, "scared", 1); face(MK, "scared", 1)
-    set_cam(cam, (0.1, 0.2, 0.75), 38)
-    place_arm(ARM_R, (0.24, -0.4, 0.05), (0.14, -0.12, -0.7), roll=-8)
-    place_arm(ARM_L, (-0.24, -0.4, 0.05), (-0.12, -0.15, -0.7), roll=10)
+    set_cam(cam, (CT[0] + 0.05, CT[1] + 0.4, 1.05), 38, roll=4)
+    place_arm(ARM_R, (0.36, -0.46, 0.1), (0.18, -0.15, -0.75), roll=-8)
+    place_arm(ARM_L, (-0.36, -0.46, 0.1), (-0.17, -0.17, -0.75), roll=10)
     return cam
 
 @shot(7, "JUMPSCARE: gift right in front of the lens, lid bursting open, purple flash")
 def s7():
-    cam = (0.0, -2.3, 1.55)
+    cam = (0.0, -2.3, 1.5)
     hide_char(JJ); hide_char(MK)
-    GIFT.location = (0.05, -1.45, 1.0); GIFT.rotation_euler = (R(-14), R(6), R(4))
-    LID.location = (0.06, 0.05, GS + 0.32); LID.rotation_euler = (R(-38), R(14), R(-6))
-    hide_tree(BURST, False); BURST.location = (0.05, -1.45, 1.0 + GS); BURST.rotation_euler = (R(-14), 0, 0)
-    set_group("gift", 2.2); GIFT_HALO.scale = (1.6, 1.6, 1.6)
-    FLASH_L.location = (0.05, -1.65, 1.75); FLASH_L.data.energy = 900
-    SCARE_L.location = (-0.75, -2.0, 1.15); SCARE_L.data.energy = 160
-    for g in ("tree", "room"): set_group(g, 0.15)
-    set_group("fire", 0.2); set_group("lantern", 0.3)
-    set_cam(cam, (0.05, -1.4, 1.45), 35, roll=11)
-    place_arm(ARM_R, (0.3, -0.42, 0.1), (0.22, -0.05, -0.55), roll=-30)
-    place_arm(ARM_L, (-0.3, -0.42, 0.1), (-0.26, -0.08, -0.55), roll=30)
+    GIFT.location = (0.05, -1.0, 1.02); GIFT.rotation_euler = (R(-12), R(5), R(6))
+    LID.location = (0.04, 0.05, GS + 0.17); LID.rotation_euler = (R(-34), R(12), R(-5))
+    hide_tree(BURST, False); BURST.location = (0.05, -1.0, 1.02 + GS); BURST.rotation_euler = (R(-12), 0, 0); BURST.scale = (0.7, 0.7, 0.7)
+    set_group("gift", 1.6)
+    FLASH_L.location = (0.05, -0.95, 1.02 + GS + 0.05); FLASH_L.data.energy = 140
+    SCARE_L.location = (-0.8, -1.9, 1.2); SCARE_L.data.energy = 70
+    for g in ("tree", "room"): set_group(g, 0.2)
+    set_group("fire", 0.25); set_group("lantern", 0.3)
+    set_cam(cam, (0.05, -1.0, 1.42), 35, roll=12)
+    place_arm(ARM_R, (0.42, -0.5, 0.1), (0.24, -0.12, -0.6), roll=-30)
+    place_arm(ARM_L, (-0.42, -0.5, 0.1), (-0.25, -0.14, -0.6), roll=30)
     return cam
 
 @shot(8, "payoff: open box with a snow globe of a tiny house, warm light, JJ and Mikey happy")
 def s8():
     cam = (0.0, -1.45, 1.3)
-    gift_at(0.0, 0.9, cam)
-    LID.parent = None; LID.location = (0.5, 0.35, 0.0); LID.rotation_euler = (0, 0, R(25))
-    set_group("gift", 0.35); set_group("fire", 1.4); set_group("tree", 1.3); set_group("lantern", 1.3); set_group("room", 1.6)
+    gift_at(-0.3, 0.85, cam)
+    LID.parent = None; LID.location = (0.35, 0.45, 0.0); LID.rotation_euler = (0, 0, R(25))
+    set_group("gift", 0.3); set_group("fire", 1.3); set_group("tree", 1.3); set_group("lantern", 1.3); set_group("room", 1.6)
     kneel = dict(rleg=0, lleg=0, rknee=92, lknee=92)
-    place_char(JJ, (0.88, 1.4), cam, z=-0.33, rarm=(150, -30), relb=20, larm=(20, 10), lelb=30, head=(-2, 0, 6), **kneel)
-    place_char(MK, (-0.88, 1.45), cam, z=-0.33, rarm=(75, 12), relb=95, larm=(10, 8), lelb=20, head=(-2, 0, -6), **kneel)
+    jp = (0.92, 1.45); mp = (-0.95, 1.5)
+    place_char(JJ, jp, cam, z=-0.33, rarm=(150, -30), relb=20, larm=(20, 10), lelb=30, head=(-2, 0, 6), **kneel)
+    place_char(MK, mp, cam, z=-0.33, rarm=(75, 12), relb=95, larm=(10, 8), lelb=20, head=(-2, 0, -6), **kneel)
     face(JJ, "joy", 1); face(MK, "joy", 1)
     hide_tree(GLOBE, False); GLOBE.parent = CAM; GLOBE.matrix_parent_inverse = Matrix.Identity(4)
-    GLOBE.location = (0.17, -0.09, -0.64); GLOBE.rotation_euler = (R(-80), 0, 0)
-    set_cam(cam, (0.0, 0.95, 1.09), 35)
-    place_arm(ARM_R, (0.34, -0.45, 0.15), (0.19, -0.17, -0.62), roll=0)
+    GLOBE.location = (0.13, -0.15, -0.88); GLOBE.rotation_euler = (R(-80), 0, R(-8))
+    set_cam(cam, (0.0, 0.95, 1.09), 35, fstop=4.0, focus=2.8)
+    place_arm(ARM_R, (0.36, -0.5, 0.12), (0.15, -0.24, -0.85), roll=0)
+    set_key((0, 1.5, 1.4), (0.2, -1.0, 1.9), 110, size=2.2)
     return cam
 
 # ---------------- framing check (skill: head top y <= 0.92, face >= 70% in frame, face angle <= 45 deg) ----------------
@@ -589,7 +627,9 @@ def framing(cam_loc):
         top = max(p.y for p in tops)
         ang = math.degrees(math.acos(max(-1, min(1, fwd.dot((Vector(cam_loc) - hc).normalized())))))
         ok = top <= 0.92 and inside >= 0.7 and ang <= 45
-        rep.append(f"{c.name}: top={top:.3f} inside={inside:.2f} faceAng={ang:.0f} headH={y1 - y0:.2f} {'OK' if ok else 'REJECT'}")
+        hp = c.arm.matrix_world @ c.P["R_Arm_Bottom"].tail
+        hs = world_to_camera_view(sc, CAM, hp)
+        rep.append(f"{c.name}: hand_scr=({hs.x:.2f},{hs.y:.2f}) head_scr=({pc.x:.2f},{pc.y:.2f}) top={top:.3f} inside={inside:.2f} faceAng={ang:.0f} headH={y1 - y0:.2f} {'OK' if ok else 'REJECT'}")
     return rep
 
 os.makedirs(OUT, exist_ok=True)
